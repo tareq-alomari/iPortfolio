@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شكراً لرسالتك</title>
+    <style>
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #149ddd;
+            margin-bottom: 10px;
+        }
+        .title {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .message-details {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .contact-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">Alomari Portfolio</div>
+            <h1 class="title">شكراً لرسالتك!</h1>
+        </div>
+        
+        <div class="content">
+            <p>مرحباً {{name}}،</p>
+            
+            <p>تم استلام رسالتك بنجاح وسنقوم بالرد عليك في أقرب وقت ممكن.</p>
+            
+            <div class="message-details">
+                <h3>تفاصيل رسالتك:</h3>
+                <p><strong>الموضوع:</strong> {{subject}}</p>
+                <p><strong>التاريخ:</strong> {{date}}</p>
+            </div>
+            
+            <p>نقدر اهتمامك وسنعمل على الرد على استفسارك في غضون 24 ساعة.</p>
+            
+            <div class="contact-info">
+                <h3>معلومات التواصل:</h3>
+                <p><strong>البريد الإلكتروني:</strong> tareq.software.developer@gmail.com</p>
+                <p><strong>الهاتف:</strong> +967 715299909</p>
+                <p><strong>الموقع الإلكتروني:</strong> https://www.alomari.developer.com</p>
+            </div>
+            
+            <p>شكراً لاختيارك خدماتنا!</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 Alomari Portfolio. جميع الحقوق محفوظة.</p>
+            <p>هذا بريد إلكتروني تلقائي، يرجى عدم الرد عليه.</p>
+        </div>
+    </div>
+</body>
+</html>
