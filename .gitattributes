@@ -1,0 +1,83 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Custom for Visual Studio
+*.cs     diff=csharp
+
+# Standard to msysgit
+*.doc	 diff=astextplain
+*.DOC	 diff=astextplain
+*.docx diff=astextplain
+*.DOCX diff=astextplain
+*.dot  diff=astextplain
+*.DOT  diff=astextplain
+*.pdf  diff=astextplain
+*.PDF	 diff=astextplain
+*.rtf	 diff=astextplain
+*.RTF	 diff=astextplain
+
+# Markdown files
+*.md text
+*.MD text
+
+# JavaScript files
+*.js text
+*.json text
+
+# CSS files
+*.css text
+
+# HTML files
+*.html text
+
+# Image files
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.svg text
+
+# Font files
+*.ttf binary
+*.woff binary
+*.woff2 binary
+
+# Archive files
+*.zip binary
+*.tar.gz binary
+*.rar binary
+
+# Executable files
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# Log files
+*.log text
+
+# Environment files
+.env text
+.env.* text
+
+# Lock files
+package-lock.json text
+yarn.lock text
+
+# Docker files
+Dockerfile text
+docker-compose.yml text
+.dockerignore text
+
+# Git files
+.gitignore text
+.gitattributes text
+
+# README files
+README* text
+readme* text
+
+# License files
+LICENSE* text
+license* text
