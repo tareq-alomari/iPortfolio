@@ -1,0 +1,101 @@
+const db = require('../config/database');
+
+exports.getAll = async (req, res, next) => {
+  try {
+    const { published, page = 1, limit = 20 } = req.query;
+    const offset = (parseInt(page) - 1) * parseInt(limit);
+
+    let where = '';
+    const params = [];
+    if (published === 'true') {
+      where = ' WHERE published = true';
+    }
+
+    const countResult = await db.query(`SELECT COUNT(*) FROM blog_posts${where}`, params);
+    const total = parseInt(countResult.rows[0].count);
+
+    params.push(parseInt(limit));
+    params.push(offset);
+    const dataResult = await db.query(
+      `SELECT id, title_en, title_ar, slug, excerpt_en, excerpt_ar, cover_image, tags, published, published_at, created_at, updated_at FROM blog_posts${where} ORDER BY published_at DESC NULLS LAST, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    res.json({
+      data: dataResult.rows,
+      meta: { page: parseInt(page), limit: parseInt(limit), total, totalPages: Math.ceil(total / parseInt(limit)) },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getBySlug = async (req, res, next) => {
+  try {
+    const result = await db.query(
+      'SELECT * FROM blog_posts WHERE slug = $1 AND (published = true OR $2 = true)',
+      [req.params.slug, req.query.admin === 'true']
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Post not found' });
+    res.json(result.rows[0]);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.create = async (req, res, next) => {
+  try {
+    const { title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published } = req.body;
+    const result = await db.query(
+      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, $11) RETURNING *`,
+      [title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, JSON.stringify(tags || []), published, published ? new Date() : null]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.update = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const fields = ['title_en', 'title_ar', 'slug', 'excerpt_en', 'excerpt_ar', 'content_en', 'content_ar', 'cover_image', 'tags', 'published'];
+    const updates = [];
+    const params = [];
+    let idx = 1;
+
+    for (const field of fields) {
+      if (req.body[field] !== undefined) {
+        updates.push(`${field} = $${idx}`);
+        params.push(field === 'tags' ? JSON.stringify(req.body[field]) : req.body[field]);
+        idx++;
+      }
+    }
+
+    if (req.body.published === true) {
+      updates.push(`published_at = COALESCE(published_at, NOW())`);
+    }
+    updates.push('updated_at = NOW()');
+
+    params.push(id);
+    const result = await db.query(
+      `UPDATE blog_posts SET ${updates.join(', ')} WHERE id = $${idx} RETURNING *`,
+      params
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Post not found' });
+    res.json(result.rows[0]);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.remove = async (req, res, next) => {
+  try {
+    const result = await db.query('DELETE FROM blog_posts WHERE id = $1 RETURNING id', [req.params.id]);
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Post not found' });
+    res.json({ message: 'Post deleted' });
+  } catch (err) {
+    next(err);
+  }
+};

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طارق العمري | مطور برمجيات ومبرمج</title>
+  <meta name="description" content="أنا طارق العمري، مطور ويب ومبرمج. أقدم حلول برمجية مبتكرة في تطوير مواقع الويب وتطبيقات الويب باستخدام أحدث التقنيات. يتم تحسين محركات البحث وسرعة تحميل الصفحة باستخدام تقنية lazy loading.">
+  <meta name="keywords" content="تطوير الويب, برمجة, تصميم مواقع, تطوير تطبيقات, SEO, fast loading, lazy loading, PHP, JavaScript, HTML, CSS, MySQL, AI, Data Mining, C++, C#">
+  <meta name="author" content="Tareq Al-Omari">
+  <meta name="robots" content="index, follow">
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://www.alomari.developer.com">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="طارق العمري | مطور ويب ومبرمج">
+  <meta property="og:description" content="أنا طارق العمري، مطور ويب ومبرمج، أقدم حلولاً برمجية متطورة في مجال الويب.">
+  <meta property="og:image" content="https://www.alomari.developer.com/assets/img/preview.png">
+  <meta property="og:url" content="https://www.alomari.developer.com">
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="طارق العمري | مطور ويب ومبرمج">
+  <meta name="twitter:description" content="أنا طارق العمري، مطور ويب ومبرمج، أقدم حلولاً برمجية متطورة في مجال الويب.">
+  <meta name="twitter:image" content="https://www.alomari.developer.com/assets/img/preview.png">
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Template Main CSS File -->
+  <link href="assets/css/style.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <style>
+    /* Authentication Modal Styles */
+    .auth-modal .modal-content {
+      border-radius: 15px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    
+    .auth-modal .modal-header {
+      border-bottom: none;
+      padding: 2rem 2rem 1rem;
+    }
+    
+    .auth-modal .modal-body {
+      padding: 0 2rem 2rem;
+    }
+    
+    .auth-tabs .nav-link {
+      border: none;
+      color: #666;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+    }
+    
+    .auth-tabs .nav-link.active {
+      color: #149ddd;
+      background: none;
+      border-bottom: 2px solid #149ddd;
+    }
+    
+    .form-floating > label {
+      color: #666;
+    }
+    
+    .btn-auth {
+      background: linear-gradient(45deg, #149ddd, #37b3ed);
+      border: none;
+      border-radius: 25px;
+      padding: 0.75rem 2rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-auth:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(20, 157, 221, 0.4);
+    }
+    
+    /* Blog Section Styles */
+    .blog-card {
+      transition: all 0.3s ease;
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .blog-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+    
+    .blog-card .card-img-top {
+      height: 200px;
+      object-fit: cover;
+    }
+    
+    .blog-meta {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    
+    .blog-meta i {
+      color: #149ddd;
+      margin-left: 0.5rem;
+    }
+    
+    /* Notification Styles */
+    .notification-badge {
+      position: relative;
+    }
+    
+    .notification-badge .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc3545;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* User Menu Styles */
+    .user-menu {
+      position: relative;
+    }
+    
+    .user-menu .dropdown-menu {
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border-radius: 10px;
+      padding: 0.5rem 0;
+    }
+    
+    .user-menu .dropdown-item {
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .user-menu .dropdown-item:hover {
+      background-color: #f8f9fa;
+      color: #149ddd;
+    }
+    
+    /* Loading Spinner */
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .spinner-border {
+      color: #149ddd;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .auth-modal .modal-body {
+        padding: 0 1rem 1rem;
+      }
+      
+      .blog-card .card-img-top {
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Authentication Modals -->
+  <!-- Login Modal -->
+  <div class="modal fade auth-modal" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">تسجيل الدخول</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="loginForm">
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="loginEmail" placeholder="البريد الإلكتروني" required>
+              <label for="loginEmail">البريد الإلكتروني</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="password" class="form-control" id="loginPassword" placeholder="كلمة المرور" required>
+              <label for="loginPassword">كلمة المرور</label>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label" for="rememberMe">تذكرني</label>
+              </div>
+              <a href="#" class="text-decoration-none" onclick="showForgotPassword()">نسيت كلمة المرور؟</a>
+            </div>
+            <button type="submit" class="btn btn-auth w-100">تسجيل الدخول</button>
+          </form>
+          <div class="text-center mt-3">
+            <p class="mb-0">ليس لديك حساب؟ <a href="#" class="text-decoration-none" onclick="showRegister()">إنشاء حساب جديد</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal fade auth-modal" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">إنشاء حساب جديد</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="registerForm">
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" id="registerName" placeholder="الاسم الكامل" required>
+              <label for="registerName">الاسم الكامل</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="registerEmail" placeholder="البريد الإلكتروني" required>
+              <label for="registerEmail">البريد الإلكتروني</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="password" class="form-control" id="registerPassword" placeholder="كلمة المرور" required>
+              <label for="registerPassword">كلمة المرور</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="password" class="form-control" id="confirmPassword" placeholder="تأكيد كلمة المرور" required>
+              <label for="confirmPassword">تأكيد كلمة المرور</label>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+              <label class="form-check-label" for="agreeTerms">
+                أوافق على <a href="#" class="text-decoration-none">شروط الاستخدام</a> و <a href="#" class="text-decoration-none">سياسة الخصوصية</a>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-auth w-100">إنشاء الحساب</button>
+          </form>
+          <div class="text-center mt-3">
+            <p class="mb-0">لديك حساب بالفعل؟ <a href="#" class="text-decoration-none" onclick="showLogin()">تسجيل الدخول</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal fade auth-modal" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">نسيت كلمة المرور</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="forgotPasswordForm">
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="forgotEmail" placeholder="البريد الإلكتروني" required>
+              <label for="forgotEmail">البريد الإلكتروني</label>
+            </div>
+            <button type="submit" class="btn btn-auth w-100">إرسال رابط إعادة التعيين</button>
+          </form>
+          <div class="text-center mt-3">
+            <p class="mb-0">تذكرت كلمة المرور؟ <a href="#" class="text-decoration-none" onclick="showLogin()">تسجيل الدخول</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="d-flex flex-column">
+      <div class="profile">
+        <img src="./images/my_photo.jpg" alt="" class="img-fluid rounded-circle" loading="lazy">
+        <h1 class="text-light"><a href="index.html">
+            <span class="lang-ar">م : طارق فضل العمري</span>
+            <span class="lang-en">Eng : Tareq Al-Omari</span>
+          </a></h1>
+
+        <div class="social-links mt-3 text-center">
+          <a href="tel:+96715299909" class="phone" target="_blank"><i class="fa-solid fa-phone"></i></a>
+          <a href="mailto:tareq.software.devloper@gmail.com" class="email" target="_blank"><i class="fa-solid fa-envelope"></i></a>
+          <a href="https://www.facebook.com/profile.php?id=100023182835601&mibextid=ZbWKwL" class="facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="https://wa.me/967715299909" class="whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="https://t.me/TareqAlomari" class="telegram" target="_blank"><i class="fa-brands fa-telegram"></i></a>
+          <a href="https://github.com/tareq-alomari" class="github" target="_blank"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="header-controls" style="margin: 10px 0; display: flex; flex-direction: column; gap: 10px;">
+        <!-- Language and Theme Toggle -->
+        <div class="d-flex gap-2">
+          <button id="lang-toggle" class="btn btn-sm btn-outline-light">EN</button>
+          <button id="dark-toggle" class="btn btn-sm btn-outline-light">Dark Mode</button>
+        </div>
+        
+        <!-- User Authentication -->
+        <div id="auth-buttons" class="d-flex gap-2">
+          <button class="btn btn-sm btn-primary" onclick="showLogin()">تسجيل الدخول</button>
+          <button class="btn btn-sm btn-outline-primary" onclick="showRegister()">إنشاء حساب</button>
+        </div>
+        
+        <!-- User Menu (Hidden by default) -->
+        <div id="user-menu" class="user-menu" style="display: none;">
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-light dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">
+              <i class="fas fa-user me-2"></i>
+              <span id="user-name">المستخدم</span>
+            </button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#" onclick="showProfile()"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+              <li><a class="dropdown-item" href="#" onclick="showNotifications()">
+                <i class="fas fa-bell me-2"></i>الإشعارات
+                <span class="notification-badge">
+                  <span class="badge" id="notification-count" style="display: none;">0</span>
+                </span>
+              </a></li>
+              <li><a class="dropdown-item" href="#" onclick="showSettings()"><i class="fas fa-cog me-2"></i>الإعدادات</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <nav id="navbar" class="nav-menu navbar">
+        <ul>
+          <li><a href="#hero" class="nav-link scrollto active"><i class="bx bx-home"></i>
+              <span class="lang-ar">الرئيسية</span>
+              <span class="lang-en">Home</span>
+            </a></li>
+          <li><a href="#about" class="nav-link scrollto"><i class="bx bx-user"></i>
+              <span class="lang-ar">عني</span>
+              <span class="lang-en">About</span>
+            </a></li>
+          <li><a href="#resume" class="nav-link scrollto"><i class="bx bx-file-blank"></i>
+              <span class="lang-ar">السيرة الذاتية</span>
+              <span class="lang-en">Resume</span>
+            </a></li>
+          <li><a href="#portfolio" class="nav-link scrollto"><i class="bx bx-book-content"></i>
+              <span class="lang-ar">الأعمال</span>
+              <span class="lang-en">Portfolio</span>
+            </a></li>
+          <li><a href="#blog" class="nav-link scrollto"><i class="bx bx-news"></i>
+              <span class="lang-ar">المدونة</span>
+              <span class="lang-en">Blog</span>
+            </a></li>
+          <li><a href="#services" class="nav-link scrollto"><i class="bx bx-server"></i>
+              <span class="lang-ar">الخدمات</span>
+              <span class="lang-en">Services</span>
+            </a></li>
+          <li><a href="#contact" class="nav-link scrollto"><i class="bx bx-envelope"></i>
+              <span class="lang-ar">اتصل بي</span>
+              <span class="lang-en">Contact</span>
+            </a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="d-flex flex-column justify-content-center align-items-center">
+    <div class="hero-container" data-aos="fade-in">
+      <h1>
+        <span class="lang-ar">م : طارق فضل العمري</span>
+        <span class="lang-en">Tareq Al-Omari</span>
+      </h1>
+      <p>
+        <span class="lang-ar">أنا <span class="typed" data-typed-items="مطور برمجيات, مهتم بالذكاء الاصطناعي, مطور تطبيقات, مؤسس فكر برمجي"></span></span>
+        <span class="lang-en">I am <span class="typed" data-typed-items="Software Developer, AI Enthusiast, App Developer, Founder"></span></span>
+      </p>
+    </div>
+  </section>
+
+  <main id="main">
+    <!-- About Section -->
+    <section id="about" class="about">
+      <div class="container">
+        <div class="section-title">
+          <h2>
+            <span class="lang-ar">عني</span>
+            <span class="lang-en">About Me</span>
+          </h2>
+          <p>
+            <span class="lang-ar">أنا طارق العمري، طالب تقنية معلومات من اليمن...</span>
+            <span class="lang-en">I am Tareq Al-Omari, an IT student from Yemen...</span>
+          </p>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4" data-aos="fade-right">
+            <img src="./images/my_photo.jpg" class="img-fluid" alt="" loading="lazy">
+          </div>
+          <div class="col-lg-8 pt-4 pt-lg-0 content" data-aos="fade-left">
+            <h3>
+              <span class="lang-ar">مطور برمجيات &amp; مهتم بالبرمجة و المنطق وحل المشاكل</span>
+              <span class="lang-en">Software Developer &amp; Interested in Programming and Problem Solving</span>
+            </h3>
+            <p class="fst-italic">
+              <span class="lang-ar">أنا طالب في مجال تقنية المعلومات، وأعمل على تطوير مهاراتي في البرمجة، الذكاء الاصطناعي، وتحليل البيانات.</span>
+              <span class="lang-en">I am a student in the field of IT, working on developing my skills in programming, AI, and data analysis.</span>
+            </p>
+            <div class="row">
+              <div class="col-lg-6">
+                <ul>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">تاريخ الميلاد :</span>
+                      <span class="lang-en">Date of Birth:</span>
+                    </strong> <span>8-7-2002</span></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">الموقع:</span>
+                      <span class="lang-en">Website:</span>
+                    </strong> <span><a href="#">www.alomari.Developer.com</a></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">الهاتف:</span>
+                      <span class="lang-en">Phone:</span>
+                    </strong> <span>+967715299909</span></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">المدينة:</span>
+                      <span class="lang-en">City:</span>
+                    </strong> <span>إب، اليمن</span></li>
+                </ul>
+              </div>
+              <div class="col-lg-6">
+                <ul>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">العمر:</span>
+                      <span class="lang-en">Age:</span>
+                    </strong> <span id="age"></span></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">الدرجة العلمية:</span>
+                      <span class="lang-en">Degree:</span>
+                    </strong> <span>بكالوريوس</span></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">البريدالإلكتروني:</span>
+                      <span class="lang-en">Email:</span>
+                    </strong> <span>tareq.software.devloper@gmail.com</span></li>
+                  <li><i class="bi bi-chevron-right"></i> <strong>
+                      <span class="lang-ar">العمل الحر:</span>
+                      <span class="lang-en">Freelance:</span>
+                    </strong> <span>متاح</span></li>
+                </ul>
+              </div>
+            </div>
+            <p>
+              <span class="lang-ar">أنا مهتم بتطوير تطبيقات سطح المكتب وتعلم تقنيات الواجهات الخلفية وتنقيب البيانات...</span>
+              <span class="lang-en">I am interested in developing desktop applications, learning backend technologies, and data mining...</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="blog section-bg">
+      <div class="container">
+        <div class="section-title">
+          <h2>
+            <span class="lang-ar">المدونة</span>
+            <span class="lang-en">Blog</span>
+          </h2>
+          <p>
+            <span class="lang-ar">مقالات وتحديثات حول البرمجة والتقنية</span>
+            <span class="lang-en">Articles and updates about programming and technology</span>
+          </p>
+        </div>
+
+        <div class="row" id="blog-container">
+          <div class="loading-spinner">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="blog.html" class="btn btn-primary">
+            <span class="lang-ar">عرض جميع المقالات</span>
+            <span class="lang-en">View All Articles</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="portfolio">
+      <div class="container">
+        <div class="section-title">
+          <h2>
+            <span class="lang-ar">الأعمال</span>
+            <span class="lang-en">Portfolio</span>
+          </h2>
+          <p>
+            <span class="lang-ar">هنا بعض المشاريع التي قمت بتنفيذها...</span>
+            <span class="lang-en">Here are some projects I have implemented...</span>
+          </p>
+        </div>
+
+        <div class="row" data-aos="fade-up">
+          <div class="col-lg-12 d-flex justify-content-center">
+            <ul id="portfolio-flters">
+              <li data-filter="*" class="filter-active">
+                <span class="lang-ar">الكل</span>
+                <span class="lang-en">All</span>
+              </li>
+              <li data-filter=".filter-app">
+                <span class="lang-ar">تطبيقات</span>
+                <span class="lang-en">Apps</span>
+              </li>
+              <li data-filter=".filter-web">
+                <span class="lang-ar">ويب</span>
+                <span class="lang-en">Web</span>
+              </li>
+              <li data-filter=".filter-ai">
+                <span class="lang-ar">ذكاء اصطناعي</span>
+                <span class="lang-en">AI</span>
+              </li>
+              <li data-filter=".filter-simulation">
+                <span class="lang-ar">محاكاة و شبكات</span>
+                <span class="lang-en">Simulation & Networks</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="row portfolio-container" data-aos="fade-up" data-aos-delay="100" id="projects-container">
+          <div class="loading-spinner">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+      <div class="container">
+        <div class="section-title">
+          <h2>
+            <span class="lang-ar">الخدمات</span>
+            <span class="lang-en">Services</span>
+          </h2>
+          <p>
+            <span class="lang-ar">أقدم مجموعة من الخدمات التقنية والتعليمية...</span>
+            <span class="lang-en">I offer a range of technical and educational services...</span>
+          </p>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-code"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">تطوير البرمجيات</span>
+                    <span class="lang-en">Software Development</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">تصميم وتطوير تطبيقات سطح المكتب...</span>
+                  <span class="lang-en">Design and develop desktop applications...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up" data-aos-delay="100">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-bar-chart"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">تحليل البيانات</span>
+                    <span class="lang-en">Data Analysis</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">تنقيب البيانات وتحليلها...</span>
+                  <span class="lang-en">Data mining and analysis...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up" data-aos-delay="200">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-robot"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">الذكاء الاصطناعي</span>
+                    <span class="lang-en">Artificial Intelligence</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">بناء وتدريب نماذج الذكاء الاصطناعي...</span>
+                  <span class="lang-en">Build and train AI models...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up" data-aos-delay="300">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-laptop"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">تصميم الويب</span>
+                    <span class="lang-en">Web Design</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">تصميم وتطوير مواقع ويب...</span>
+                  <span class="lang-en">Design and develop websites...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up" data-aos-delay="400">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-database"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">إدارة قواعد البيانات</span>
+                    <span class="lang-en">Database Management</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">تصميم وإدارة قواعد البيانات...</span>
+                  <span class="lang-en">Design and manage databases...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6 icon-box" data-aos="fade-up" data-aos-delay="500">
+            <div class="d-flex align-items-center">
+              <div class="icon me-3"><i class="bi bi-book"></i></div>
+              <div>
+                <h4 class="title"><a href="">
+                    <span class="lang-ar">التدريب والتعليم</span>
+                    <span class="lang-en">Training and Education</span>
+                  </a></h4>
+                <p class="description">
+                  <span class="lang-ar">تقديم دورات تدريبية في البرمجة...</span>
+                  <span class="lang-en">Provide training courses in programming...</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+      <div class="container">
+        <div class="section-title">
+          <h2>
+            <span class="lang-ar">اتصل بي</span>
+            <span class="lang-en">Contact Me</span>
+          </h2>
+          <p>
+            <span class="lang-ar">إذا كنت ترغب في التواصل معي...</span>
+            <span class="lang-en">If you would like to contact me...</span>
+          </p>
+        </div>
+
+        <div class="row" data-aos="fade-in">
+          <div class="col-lg-5 d-flex align-items-stretch">
+            <div class="info">
+              <div class="address">
+                <i class="bi bi-geo-alt"></i>
+                <h4>
+                  <span class="lang-ar">العنوان:</span>
+                  <span class="lang-en">Address:</span>
+                </h4>
+                <p>إب، اليمن</p>
+              </div>
+
+              <div class="email">
+                <i class="bi bi-envelope"></i>
+                <h4>
+                  <span class="lang-ar">البريد الإلكتروني:</span>
+                  <span class="lang-en">Email:</span>
+                </h4>
+                <p><a href="mailto:tareq.software.developer@gmail.com">tareq.software.devloper@gmail.com</a></p>
+              </div>
+
+              <div class="phone">
+                <i class="bi bi-phone"></i>
+                <h4>
+                  <span class="lang-ar">الهاتف:</span>
+                  <span class="lang-en">Phone:</span>
+                </h4>
+                <p><a href="tel:+967 715299909">+967 715299909</a></p>
+              </div>
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12345.678910111213!2d44.15343954233005!3d13.975968822463535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f15!3m3!1m2!1s0x0%3A0x0!2zMTPCsDU4JzMzLjUiTiA0NMKwMDknMTIuNCJF!5e0!3m2!1sen!2sye!4v1620000000000!5m2!1sen!2sye"
+                width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </div>
+          </div>
+
+          <div class="col-lg-7 mt-5 mt-lg-0 d-flex align-items-stretch">
+            <form action="forms/contact.php" method="post" role="form" class="php-email-form" id="contactForm">
+              <div class="row">
+                <div class="form-group col-md-6">
+                  <label for="name">
+                    <span class="lang-ar">اسمك</span>
+                    <span class="lang-en">Your Name</span>
+                  </label>
+                  <input type="text" name="name" class="form-control" id="name" required minlength="2" maxlength="50"
+                    pattern="^[A-Za-z\u0600-\u06FF\s]+$"
+                    oninvalid="this.setCustomValidity('الرجاء إدخال اسم صحيح، على الأقل حرفين ولا يحتوي على أرقام');"
+                    oninput="this.setCustomValidity('')">
+                </div>
+                <div class="form-group col-md-6">
+                  <label for="email">
+                    <span class="lang-ar">بريدك الإلكتروني</span>
+                    <span class="lang-en">Your Email</span>
+                  </label>
+                  <input type="email" class="form-control" name="email" id="email" required maxlength="100"
+                    oninvalid="this.setCustomValidity('الرجاء إدخال بريد إلكتروني صالح');"
+                    oninput="this.setCustomValidity('')">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="subject">
+                  <span class="lang-ar">الموضوع</span>
+                  <span class="lang-en">Subject</span>
+                </label>
+                <input type="text" class="form-control" name="subject" id="subject" required minlength="3"
+                  maxlength="100" oninvalid="this.setCustomValidity('الرجاء إدخال موضوع الرسالة، على الأقل 3 أحرف');"
+                  oninput="this.setCustomValidity('')">
+              </div>
+              <div class="form-group">
+                <label for="message">
+                  <span class="lang-ar">الرسالة</span>
+                  <span class="lang-en">Message</span>
+                </label>
+                <textarea class="form-control" name="message" rows="10" required minlength="10" maxlength="500"
+                  oninvalid="this.setCustomValidity('الرجاء إدخال رسالة لا تقل عن 10 أحرف');"
+                  oninput="this.setCustomValidity('')"></textarea>
+              </div>
+              <div class="my-3">
+                <div class="loading">
+                  <span class="lang-ar">جاري التحميل</span>
+                  <span class="lang-en">Loading</span>
+                </div>
+                <div class="error-message">
+                  <span class="lang-ar">حدث خطأ أثناء إرسال الرسالة...</span>
+                  <span class="lang-en">An error occurred while sending the message...</span>
+                </div>
+                <div class="sent-message">
+                  <span class="lang-ar">تم إرسال رسالتك بنجاح...</span>
+                  <span class="lang-en">Your message has been sent successfully...</span>
+                </div>
+              </div>
+              <div class="text-center"><button type="submit">
+                  <span class="lang-ar">إرسال الرسالة</span>
+                  <span class="lang-en">Send Message</span>
+                </button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer">
+    <div class="container">
+      <div class="copyright">
+        &copy; حقوق النشر <strong><span>Eng : Tareq Alomari</span></strong>. جميع الحقوق محفوظة.
+      </div>
+      <div class="credits">
+        تم التصميم بواسطة <a href="#">م: طارق العمري</a>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/vendor/typed.js/typed.umd.js"></script>
+  <script src="assets/vendor/waypoints/noframework.waypoints.js"></script>
+  <script src="assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Main JS File -->
+  <script src="assets/js/main.js"></script>
+  
+  <!-- Custom JavaScript for new features -->
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
