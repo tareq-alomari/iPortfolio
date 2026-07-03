@@ -71,6 +71,7 @@ app.use('/api/settings', require('./routes/settings'));
 app.use('/api/upload', require('./routes/upload'));
 app.use('/api/contact-log', require('./routes/contactLog'));
 app.use('/api/resume', require('./routes/resume'));
+app.use('/api/testimonials', require('./routes/testimonials'));
 
 // Health check
 app.get('/api/health', (req, res) => {

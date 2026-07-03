@@ -80,7 +80,11 @@ echo "  Admin:     http://localhost:3000/admin"
 echo "============================================${NC}"
 echo ""
 
-# Open browser
+# Open browser tabs
 xdg-open http://localhost:3000 2>/dev/null || true
+sleep 1
+xdg-open http://localhost:3000/admin 2>/dev/null || true
+sleep 1
+xdg-open http://localhost:5000/api-docs 2>/dev/null || true
 
 wait

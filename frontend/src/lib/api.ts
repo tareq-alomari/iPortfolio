@@ -111,6 +111,11 @@ export const blog = {
     }),
 }
 
+// Contact Log
+export const contactLog = {
+  list: () => req<any[]>('/contact-log', { headers: authHeaders() }),
+}
+
 // Messages
 export const messages = {
   list: () => req<Message[]>('/messages', { headers: authHeaders() }),
@@ -182,6 +187,34 @@ export const upload = {
   },
   remove: (filename: string) =>
     req<{ message: string }>(`/upload/${filename}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    }),
+}
+
+// Testimonials
+export const testimonials = {
+  listPublic: () => req<{ status: string; data: import('./types').Testimonial[] }>('/testimonials'),
+  listAdmin: () => req<{ status: string; data: import('./types').Testimonial[] }>('/testimonials/admin', { headers: authHeaders() }),
+  createPublic: (data: Partial<import('./types').Testimonial>) =>
+    req<{ status: string; data: import('./types').Testimonial }>('/testimonials', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateStatus: (id: string, status: string) =>
+    req<{ status: string; data: import('./types').Testimonial }>(`/testimonials/${id}/status`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ status }),
+    }),
+  update: (id: string, data: Partial<import('./types').Testimonial>) =>
+    req<{ status: string; data: import('./types').Testimonial }>(`/testimonials/${id}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(data),
+    }),
+  remove: (id: string) =>
+    req<void>(`/testimonials/${id}`, {
       method: 'DELETE',
       headers: authHeaders(),
     }),

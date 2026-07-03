@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { blog as api } from '@/lib/api'
 import Link from 'next/link'
+import { useLocale } from '@/context/LocaleContext'
 import { ArrowLeft } from 'lucide-react'
+import { ImageUploader } from '@/components/ImageUploader'
 
 function slugify(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -12,6 +14,7 @@ function slugify(text: string) {
 
 export default function NewBlogPostPage() {
   const router = useRouter()
+  const { t } = useLocale()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({
@@ -58,34 +61,32 @@ export default function NewBlogPostPage() {
     <div>
       <div className="mb-6 flex items-center gap-4">
         <Link href="/admin/blog" className="rounded p-1 text-text-muted hover:text-primary"><ArrowLeft size={20} /></Link>
-        <h1 className="text-2xl font-bold">New Blog Post</h1>
+        <h1 className="text-2xl font-bold">{t('مقال جديد', 'New Blog Post')}</h1>
       </div>
 
       {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
 
-      <form onSubmit={handleSubmit} className="rounded-xl border border-border p-6">
-        {/* English */}
+      <form onSubmit={handleSubmit} className="rounded-xl border border-border p-4 lg:p-6">
         <fieldset className="mb-6 rounded-lg border border-border p-4">
-          <legend className="px-2 text-sm font-semibold text-primary">English</legend>
+          <legend className="px-2 text-sm font-semibold text-primary">{t('الإنجليزية', 'English')}</legend>
           <div className="grid gap-4">
             <div>
-              <label className={labelCls}>Title *</label>
+              <label className={labelCls}>{t('العنوان *', 'Title *')}</label>
               <input required name="title_en" value={form.title_en} onChange={handleChange} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Excerpt</label>
+              <label className={labelCls}>{t('ملخص', 'Excerpt')}</label>
               <textarea name="excerpt_en" value={form.excerpt_en} onChange={handleChange} className={inputCls} rows={2} />
             </div>
             <div>
-              <label className={labelCls}>Content</label>
+              <label className={labelCls}>{t('المحتوى', 'Content')}</label>
               <textarea name="content_en" value={form.content_en} onChange={handleChange} className={inputCls} rows={10} />
             </div>
           </div>
         </fieldset>
 
-        {/* Arabic */}
         <fieldset className="mb-6 rounded-lg border border-border p-4">
-          <legend className="px-2 text-sm font-semibold text-primary">العربية</legend>
+          <legend className="px-2 text-sm font-semibold text-primary">{t('العربية', 'Arabic')}</legend>
           <div className="grid gap-4">
             <div>
               <label className={labelCls}>العنوان *</label>
@@ -102,39 +103,39 @@ export default function NewBlogPostPage() {
           </div>
         </fieldset>
 
-        {/* Meta */}
         <div className="mb-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Slug *</label>
-            <input required name="slug" value={form.slug} onChange={handleChange} placeholder="my-post"
+            <label className={labelCls}>{t('الرابط *', 'Slug *')}</label>
+            <input required name="slug" value={form.slug} onChange={handleChange} placeholder={t('مشاركتي', 'my-post')}
               className={inputCls} pattern="^[a-z0-9-]+$" />
           </div>
           <div>
-            <label className={labelCls}>Tags (comma-separated)</label>
-            <input name="tags" value={form.tags} onChange={handleChange} placeholder="tech, javascript, web" className={inputCls} />
+            <label className={labelCls}>{t('الوسوم (مفصولة بفواصل)', 'Tags (comma-separated)')}</label>
+            <input name="tags" value={form.tags} onChange={handleChange} placeholder={t('تقنية, جافاسكريبت, ويب', 'tech, javascript, web')} className={inputCls} />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Cover Image URL</label>
-            <input name="cover_image" value={form.cover_image} onChange={handleChange} placeholder="https://..." className={inputCls} />
+            <ImageUploader
+              value={form.cover_image}
+              onChange={(url) => setForm({ ...form, cover_image: url })}
+              label={t('صورة الغلاف', 'Cover Image')}
+            />
           </div>
         </div>
 
-        {/* Published */}
         <div className="mb-6">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="published" checked={form.published} onChange={handleChange} className="rounded border-border" />
-            Published
+            {t('منشور', 'Published')}
           </label>
         </div>
 
-        {/* Actions */}
         <div className="flex gap-3">
           <button type="submit" disabled={saving}
             className="rounded-lg bg-primary px-6 py-2 text-sm text-white transition-colors hover:bg-primary-dark disabled:opacity-50">
-            {saving ? 'Saving...' : 'Create Post'}
+            {saving ? t('جاري الحفظ...', 'Saving...') : t('إنشاء المقال', 'Create Post')}
           </button>
           <Link href="/admin/blog" className="rounded-lg border border-border px-6 py-2 text-sm transition-colors hover:bg-surface-alt">
-            Cancel
+            {t('إلغاء', 'Cancel')}
           </Link>
         </div>
       </form>

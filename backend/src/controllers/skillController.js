@@ -11,10 +11,10 @@ exports.getAll = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { name, category, proficiency, icon } = req.body;
+    const { name, name_ar, category, proficiency, icon } = req.body;
     const result = await db.query(
-      'INSERT INTO skills (name, category, proficiency, icon) VALUES ($1,$2,$3,$4) RETURNING *',
-      [name, category, proficiency, icon]
+      'INSERT INTO skills (name, name_ar, category, proficiency, icon) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+      [name, name_ar, category, proficiency, icon]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -25,10 +25,10 @@ exports.create = async (req, res, next) => {
 exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, category, proficiency, icon, display_order } = req.body;
+    const { name, name_ar, category, proficiency, icon, display_order } = req.body;
     const result = await db.query(
-      'UPDATE skills SET name=$1, category=$2, proficiency=$3, icon=$4, display_order=$5 WHERE id=$6 RETURNING *',
-      [name, category, proficiency, icon, display_order, id]
+      'UPDATE skills SET name=$1, name_ar=$2, category=$3, proficiency=$4, icon=$5, display_order=$6 WHERE id=$7 RETURNING *',
+      [name, name_ar, category, proficiency, icon, display_order, id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Skill not found' });
     res.json(result.rows[0]);

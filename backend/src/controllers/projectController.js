@@ -48,11 +48,11 @@ exports.getBySlug = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, tech_stack, year, timeline, github_url, live_url, category } = req.body;
+    const { title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, tech_stack, year, timeline, github_url, live_url, category, cover_image } = req.body;
     const result = await db.query(
-      `INSERT INTO projects (title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, tech_stack, year, timeline, github_url, live_url, category)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
-      [title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, JSON.stringify(tech_stack || []), year, timeline, github_url, live_url, category]
+      `INSERT INTO projects (title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, tech_stack, year, timeline, github_url, live_url, category, cover_image)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
+      [title_en, title_ar, slug, description_en, description_ar, brief_en, brief_ar, role, JSON.stringify(tech_stack || []), year, timeline, github_url, live_url, category, cover_image]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -63,7 +63,7 @@ exports.create = async (req, res, next) => {
 exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const fields = ['title_en', 'title_ar', 'slug', 'description_en', 'description_ar', 'brief_en', 'brief_ar', 'role', 'tech_stack', 'year', 'timeline', 'github_url', 'live_url', 'featured', 'status', 'category', 'display_order'];
+    const fields = ['title_en', 'title_ar', 'slug', 'description_en', 'description_ar', 'brief_en', 'brief_ar', 'role', 'tech_stack', 'year', 'timeline', 'github_url', 'live_url', 'featured', 'status', 'category', 'display_order', 'cover_image'];
     const updates = [];
     const params = [];
     let idx = 1;

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useLocale } from '@/context/LocaleContext'
 import { blog as api } from '@/lib/api'
 import type { BlogPost } from '@/lib/types'
-import { ArrowLeft, Calendar, Tag } from 'lucide-react'
+import { ArrowLeft, Calendar, Tag, BookOpen, Clock, User } from 'lucide-react'
 
 export default function BlogPostPage() {
   const { locale, t } = useLocale()
@@ -19,40 +19,80 @@ export default function BlogPostPage() {
     api.get(slug as string).then(setPost).catch(console.error).finally(() => setLoading(false))
   }, [slug])
 
-  if (loading) return <div className="mx-auto max-w-3xl px-4 py-12"><div className="h-64 animate-pulse rounded-xl bg-gray-200" /></div>
-  if (!post) return <div className="py-12 text-center text-text-muted">{t('المقال غير موجود', 'Post not found')}</div>
-
-  return (
+  if (loading) return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/blog" className="mb-6 flex items-center gap-1 text-sm text-primary hover:underline">
-        <ArrowLeft size={14} /> {t('العودة للمدونة', 'Back to Blog')}
-      </Link>
-
-      <h1 className="mb-4 text-3xl font-bold">
-        {locale === 'ar' ? post.title_ar : post.title_en}
-      </h1>
-
-      <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-text-muted">
-        {post.published_at && (
-          <span className="flex items-center gap-1">
-            <Calendar size={14} />
-            {new Date(post.published_at).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US')}
-          </span>
-        )}
-        {post.tags?.map((t) => (
-          <span key={t} className="flex items-center gap-1 rounded-md bg-primary-light px-2 py-0.5 text-primary-dark">
-            <Tag size={12} /> {t}
-          </span>
-        ))}
-      </div>
-
-      {post.cover_image && (
-        <img src={post.cover_image} alt="" className="mb-8 w-full rounded-xl border border-border" />
-      )}
-
-      <div className="prose prose-sm max-w-none leading-relaxed">
-        {locale === 'ar' ? post.content_ar : post.content_en}
+      <div className="animate-pulse space-y-6">
+        <div className="h-6 w-32 rounded bg-gray-200" />
+        <div className="h-10 w-3/4 rounded bg-gray-200" />
+        <div className="h-4 w-1/2 rounded bg-gray-200" />
+        <div className="h-64 rounded-xl bg-gray-200" />
       </div>
     </div>
+  )
+
+  if (!post) return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50">
+        <BookOpen size={24} className="text-primary" />
+      </div>
+      <p className="text-lg font-medium text-text-muted">{t('المقال غير موجود', 'Post not found')}</p>
+      <Link href="/blog" className="mt-3 text-sm text-primary hover:underline">
+        {t('العودة للمدونة', 'Back to Blog')}
+      </Link>
+    </div>
+  )
+
+  return (
+    <article className="mx-auto max-w-3xl px-4 py-12">
+      <Link href="/blog" className="group mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-text-muted transition-colors hover:text-primary">
+        <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+        {t('العودة للمدونة', 'Back to Blog')}
+      </Link>
+
+      {/* ===== HEADER ===== */}
+      <header className="relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-purple-800 via-primary-dark to-primary p-8 text-white shadow-xl md:p-12 lg:p-16">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20 bg-center" />
+        <div className="absolute -left-16 -top-16 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -right-16 -bottom-16 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
+        
+        <div className="relative z-10 animate-fade-in-up">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {post.tags?.map((t) => (
+              <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                <Tag size={12} className="text-pink-200" />
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <h1 className="mb-6 text-4xl font-extrabold leading-tight md:text-5xl lg:text-6xl text-white">
+            {locale === 'ar' ? post.title_ar : post.title_en}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-white/90">
+            {post.published_at && (
+              <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
+                <Calendar size={14} className="text-pink-200" />
+                {new Date(post.published_at).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US')}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
+              <User size={14} className="text-pink-200" />
+              {t('طارق العمري', 'Tareq Al-Omari')}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {post.cover_image && (
+        <div className="mb-8 overflow-hidden rounded-xl border border-border">
+          <img src={post.cover_image} alt="" className="w-full object-cover transition-transform duration-500 hover:scale-105" />
+        </div>
+      )}
+
+      <div className="prose max-w-none">
+        {locale === 'ar' ? post.content_ar : post.content_en}
+      </div>
+    </article>
   )
 }

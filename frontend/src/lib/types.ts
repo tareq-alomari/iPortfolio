@@ -17,6 +17,7 @@ export interface Project {
   display_order: number
   category: string
   status: string
+  cover_image?: string
   images?: ProjectImage[]
   created_at: string
   updated_at: string
@@ -61,6 +62,7 @@ export interface Message {
 export interface Skill {
   id: string
   name: string
+  name_ar?: string
   category: string
   proficiency: number
   display_order: number
@@ -94,4 +96,14 @@ export interface UploadResponse {
   filename: string
   size: number
   mimetype: string
+}
+
+export interface Testimonial {
+  id: string
+  name: string
+  position?: string
+  content: string
+  rating: number
+  status: 'pending' | 'approved' | 'rejected'
+  created_at: string
 }
