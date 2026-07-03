@@ -1,0 +1,56 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [master]
+    paths: ['backend/**']
+  pull_request:
+    branches: [master]
+    paths: ['backend/**']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tareq
+          POSTGRES_PASSWORD: tareq
+          POSTGRES_DB: tareq_portfolio
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run migrate
+        env:
+          DATABASE_URL: postgresql://tareq:tareq@localhost:5432/tareq_portfolio
+
+      - run: npm run seed
+        env:
+          DATABASE_URL: postgresql://tareq:tareq@localhost:5432/tareq_portfolio
+
+      - run: npm test
+        env:
+          DATABASE_URL: postgresql://tareq:tareq@localhost:5432/tareq_portfolio
+          JWT_SECRET: test-secret
