@@ -34,13 +34,19 @@ exports.getAll = async (req, res, next) => {
 exports.getBySlug = async (req, res, next) => {
   try {
     const result = await db.query(
-      'SELECT p.*, COALESCE(json_agg(pi.*) FILTER (WHERE pi.id IS NOT NULL), \'[]\') as images FROM projects p LEFT JOIN project_images pi ON p.id = pi.project_id WHERE p.slug = $1 GROUP BY p.id',
+      'SELECT * FROM projects WHERE slug = $1',
       [req.params.slug]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Project not found' });
     }
-    res.json(result.rows[0]);
+    const project = result.rows[0];
+    const imagesResult = await db.query(
+      'SELECT * FROM project_images WHERE project_id = $1 ORDER BY display_order ASC',
+      [project.id]
+    );
+    project.images = imagesResult.rows || [];
+    res.json(project);
   } catch (err) {
     next(err);
   }
@@ -78,7 +84,7 @@ exports.update = async (req, res, next) => {
 
     if (updates.length === 0) return res.status(400).json({ error: 'No fields to update' });
 
-    updates.push(`updated_at = NOW()`);
+    updates.push(`updated_at = CURRENT_TIMESTAMP`);
     params.push(id);
     const result = await db.query(
       `UPDATE projects SET ${updates.join(', ')} WHERE id = $${idx} RETURNING *`,
