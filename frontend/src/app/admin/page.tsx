@@ -15,6 +15,23 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
+  const [dark, setDark] = useState(false)
+  
+  // Theme initialization
+  useState(() => {
+    if (typeof window !== 'undefined') {
+      const isDark = localStorage.getItem('theme') !== 'light'
+      setDark(isDark)
+    }
+  })
+
+  const toggleDark = () => {
+    const next = !dark
+    setDark(next)
+    localStorage.setItem('theme', next ? 'dark' : 'light')
+    document.documentElement.classList.toggle('dark', next)
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -31,14 +48,32 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-surface-dim px-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-surface-dim dark:bg-surface px-4">
+      
+      {/* Top Navigation */}
+      <div className="absolute top-6 left-6 right-6 z-50 flex items-center justify-between">
+        <button
+          onClick={() => router.push('/')}
+          className="flex items-center gap-2 rounded-xl bg-white/50 dark:bg-black/50 px-4 py-2 text-sm font-semibold text-text backdrop-blur-md transition-colors hover:bg-white/80 dark:hover:bg-black/80 border border-white/20 dark:border-white/10 shadow-sm"
+        >
+          {t('العودة للموقع', 'Back to Website')}
+        </button>
+        <button
+          onClick={toggleDark}
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 dark:bg-black/50 text-text backdrop-blur-md transition-colors hover:bg-white/80 dark:hover:bg-black/80 border border-white/20 dark:border-white/10 shadow-sm"
+          aria-label="Toggle Theme"
+        >
+          {dark ? <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg> : <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>}
+        </button>
+      </div>
+
       {/* Background decorations */}
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-30 bg-center" />
-      <div className="absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-primary/20 blur-[120px] animate-pulse" />
-      <div className="absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-secondary/20 blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-30 dark:opacity-10 bg-center" />
+      <div className="absolute -left-32 -top-32 h-[500px] w-[500px] rounded-full bg-primary/20 dark:bg-primary/10 blur-[120px] animate-pulse" />
+      <div className="absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-secondary/20 dark:bg-secondary/10 blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
 
       <div className="relative z-10 w-full max-w-md">
-        <div className="glass-card animate-scale-in rounded-3xl p-8 shadow-2xl md:p-10 border border-white/50">
+        <div className="glass-card dark:bg-surface-alt/50 animate-scale-in rounded-3xl p-8 shadow-2xl md:p-10 border border-white/50 dark:border-white/10">
           <div className="mb-10 text-center">
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary-dark to-accent shadow-xl shadow-primary/30">
               <Lock size={32} className="text-white" />

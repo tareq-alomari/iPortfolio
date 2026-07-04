@@ -9,6 +9,8 @@ import { LayoutDashboard, FolderKanban, FileEdit, Mail, BarChart3, Settings, Log
 
 const sidebarLinks = [
   { href: '/admin/dashboard', ar: 'لوحة التحكم', en: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/ai', ar: 'المساعد الذكي', en: 'AI Assistant', icon: MessageSquare },
+  { href: '/admin/categories', ar: 'التصنيفات', en: 'Categories', icon: FolderKanban },
   { href: '/admin/projects', ar: 'المشاريع', en: 'Projects', icon: FolderKanban },
   { href: '/admin/blog', ar: 'المدونة', en: 'Blog', icon: FileEdit },
   { href: '/admin/testimonials', ar: 'التقييمات', en: 'Testimonials', icon: MessageSquare },

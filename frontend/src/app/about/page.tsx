@@ -183,10 +183,10 @@ export default function AboutPage() {
           </p>
           
           <div className="flex flex-wrap justify-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
+            <a href="https://www.ibbuniv.edu.ye" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
               <GraduationCap size={16} className="text-primary" />
               {t('جامعة إب', 'University of Ibb')}
-            </span>
+            </a>
             <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
               <MapPin size={16} className="text-secondary" />
               {t('اليمن', 'Yemen')}

@@ -3,11 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useLocale } from '@/context/LocaleContext'
-import { projects as api } from '@/lib/api'
-import type { Project } from '@/lib/types'
-import { Sparkles, Grid3X3, List } from 'lucide-react'
-
-const categories = ['all', 'backend', 'fullstack', 'ai', 'mobile', 'desktop', 'tool', 'innovative', 'other']
+import { projects as api, categories as catApi } from '@/lib/api'
+import type { Project, Category } from '@/lib/types'
+import { Sparkles, Grid3X3, List, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const catColors: Record<string, string> = {
   backend: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
@@ -23,15 +21,28 @@ const catColors: Record<string, string> = {
 export default function ProjectsPage() {
   const { locale, t } = useLocale()
   const [list, setList] = useState<Project[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [cat, setCat] = useState('all')
   const [view, setView] = useState<'grid' | 'list'>('grid')
+  
+  // Pagination state
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
 
   useEffect(() => {
-    const params: Record<string, string> = { limit: '50' }
+    catApi.list({ type: 'project' }).then(r => setCategories(r.data)).catch(console.error)
+  }, [])
+
+  useEffect(() => {
+    setLoading(true)
+    const params: Record<string, string> = { limit: '6', page: page.toString() }
     if (cat !== 'all') params.category = cat
-    api.list(params).then((r) => setList(r.data)).catch(console.error).finally(() => setLoading(false))
-  }, [cat])
+    api.list(params).then((r) => {
+      setList(r.data)
+      setTotalPages(r.meta?.totalPages || 1)
+    }).catch(console.error).finally(() => setLoading(false))
+  }, [cat, page])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:py-12">
@@ -44,7 +55,7 @@ export default function ProjectsPage() {
         <div className="relative z-10 animate-fade-in-up">
           <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md">
             <Sparkles size={14} className="text-yellow-300" />
-            {list.length} {t('مشروع', 'Projects')}
+            {t('المشاريع', 'Projects')}
           </div>
           <h1 className="mb-4 text-4xl font-extrabold md:text-5xl lg:text-6xl">{t('المشاريع', 'Projects')}</h1>
           <p className="mx-auto max-w-2xl text-lg text-white/80 md:text-xl">
@@ -56,17 +67,27 @@ export default function ProjectsPage() {
       {/* Filters + View Toggle */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => { setCat('all'); setPage(1); }}
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
+              cat === 'all'
+                ? 'bg-primary text-white shadow-md shadow-primary/20'
+                : 'border border-border bg-surface-alt text-text-muted hover:border-primary/50 hover:text-primary'
+            }`}
+          >
+            {t('الكل', 'All')}
+          </button>
           {categories.map((c) => (
             <button
-              key={c}
-              onClick={() => setCat(c)}
+              key={c.id}
+              onClick={() => { setCat(c.name_en); setPage(1); }}
               className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
-                cat === c
+                cat === c.name_en
                   ? 'bg-primary text-white shadow-md shadow-primary/20'
                   : 'border border-border bg-surface-alt text-text-muted hover:border-primary/50 hover:text-primary'
               }`}
             >
-              {c === 'all' ? t('الكل', 'All') : c}
+              {locale === 'ar' ? c.name_ar : c.name_en}
             </button>
           ))}
         </div>
@@ -89,12 +110,12 @@ export default function ProjectsPage() {
       {loading ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-56 animate-pulse rounded-xl bg-gray-200" />
+            <div key={i} className="h-56 animate-pulse rounded-xl bg-surface-alt" />
           ))}
         </div>
       ) : list.length === 0 ? (
         <div className="py-16 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 dark:bg-primary/10">
             <Sparkles size={24} className="text-primary" />
           </div>
           <p className="text-lg font-medium text-text-muted">
@@ -118,7 +139,7 @@ export default function ProjectsPage() {
                 {p.cover_image ? (
                   <img src={p.cover_image} alt={p.title_en} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-50 to-surface-dim transition-transform duration-700 group-hover:scale-110">
+                  <div className="flex h-full w-full items-center justify-center bg-white dark:bg-surface-alt transition-transform duration-700 group-hover:scale-110">
                     <Sparkles size={40} className="text-primary/20" />
                   </div>
                 )}
@@ -138,21 +159,23 @@ export default function ProjectsPage() {
                     {p.category}
                   </span>
                 </div>
-                <h3 className="mb-2 text-xl font-bold transition-colors group-hover:text-primary">
+                
+                <h3 className="mb-2 text-xl font-bold text-text group-hover:text-primary transition-colors">
                   {locale === 'ar' ? p.title_ar : p.title_en}
                 </h3>
-                <p className="mb-5 line-clamp-2 flex-1 text-sm leading-relaxed text-text-muted">
+                <p className="mb-4 flex-1 text-sm leading-relaxed text-text-muted line-clamp-2">
                   {locale === 'ar' ? p.brief_ar : p.brief_en}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.tech_stack?.slice(0, 4).map((t) => (
-                    <span key={t} className="rounded-lg bg-surface-alt px-2 py-1 text-xs font-semibold text-text-muted transition-colors group-hover:bg-primary-50 group-hover:text-primary-dark">
-                      {t}
+                
+                <div className="flex flex-wrap gap-1.5 border-t border-border pt-4">
+                  {(p.tech_stack || []).slice(0, 3).map((tech) => (
+                    <span key={tech} className="rounded bg-surface px-2 py-1 text-[10px] font-medium text-text-muted">
+                      {tech}
                     </span>
                   ))}
-                  {p.tech_stack && p.tech_stack.length > 4 && (
-                    <span className="rounded-lg bg-surface-alt px-2 py-1 text-xs font-semibold text-text-muted">
-                      +{p.tech_stack.length - 4}
+                  {(p.tech_stack?.length || 0) > 3 && (
+                    <span className="rounded bg-surface px-2 py-1 text-[10px] font-medium text-text-muted">
+                      +{p.tech_stack.length - 3}
                     </span>
                   )}
                 </div>
@@ -161,37 +184,72 @@ export default function ProjectsPage() {
           ))}
         </div>
       ) : (
-        /* List view */
-        <div className="space-y-3">
+        <div className="flex flex-col gap-4">
           {list.map((p) => (
             <Link
               key={p.id}
               href={`/projects/${p.slug}`}
-              className="group flex items-center gap-4 rounded-xl border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition-all hover:border-primary/50 hover:shadow-xl sm:flex-row"
             >
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold transition-colors group-hover:text-primary">
-                    {locale === 'ar' ? p.title_ar : p.title_en}
-                  </h3>
-                  {p.featured && <Sparkles size={12} className="text-accent" />}
+              <div className="relative h-48 w-full sm:w-64 sm:shrink-0 bg-surface-alt overflow-hidden">
+                {p.cover_image ? (
+                  <img src={p.cover_image} alt={p.title_en} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-white dark:bg-surface-alt transition-transform duration-700 group-hover:scale-110">
+                    <Sparkles size={40} className="text-primary/20" />
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col justify-center p-6 sm:p-8">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-sm ${catColors[p.category] || catColors.other}`}>
+                    {p.category}
+                  </span>
+                  {p.featured && (
+                    <span className="text-xs font-bold text-accent">{t('★ مميز', '★ Featured')}</span>
+                  )}
                 </div>
-                <p className="mt-1 text-sm text-text-muted">
+                <h3 className="mb-2 text-xl font-bold text-text group-hover:text-primary transition-colors">
+                  {locale === 'ar' ? p.title_ar : p.title_en}
+                </h3>
+                <p className="mb-4 text-sm leading-relaxed text-text-muted">
                   {locale === 'ar' ? p.brief_ar : p.brief_en}
                 </p>
+                <div className="flex flex-wrap gap-2">
+                  {(p.tech_stack || []).map((tech) => (
+                    <span key={tech} className="rounded-md bg-surface px-2.5 py-1 text-xs font-medium text-text-muted">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="hidden gap-2 sm:flex">
-                {p.tech_stack?.slice(0, 3).map((t) => (
-                  <span key={t} className="rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-dark">
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${catColors[p.category] || catColors.other}`}>
-                {p.category}
-              </span>
             </Link>
           ))}
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="mt-12 flex justify-center items-center gap-4">
+          <button
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="p-2 rounded-lg border border-border bg-white disabled:opacity-50 hover:bg-surface-alt transition-colors"
+          >
+            {locale === 'ar' ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+          </button>
+          
+          <span className="text-sm font-medium">
+            {t(`صفحة ${page} من ${totalPages}`, `Page ${page} of ${totalPages}`)}
+          </span>
+          
+          <button
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="p-2 rounded-lg border border-border bg-white disabled:opacity-50 hover:bg-surface-alt transition-colors"
+          >
+            {locale === 'ar' ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+          </button>
         </div>
       )}
     </div>

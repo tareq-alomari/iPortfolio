@@ -1,3 +1,11 @@
+export interface Category {
+  id: string
+  name_en: string
+  name_ar: string
+  type: string
+  created_at?: string
+}
+
 export interface Project {
   id: string
   title_en: string
@@ -41,6 +49,7 @@ export interface BlogPost {
   content_en?: string
   content_ar?: string
   cover_image?: string
+  category?: string
   tags: string[]
   published: boolean
   published_at?: string

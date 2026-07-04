@@ -1,5 +1,5 @@
 const db = require('../config/database');
-const AppError = require('../utils/AppError');
+const { AppError } = require('../middleware/errorHandler');
 
 exports.createPublic = async (req, res, next) => {
   try {

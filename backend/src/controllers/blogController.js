@@ -2,22 +2,28 @@ const db = require('../config/database');
 
 exports.getAll = async (req, res, next) => {
   try {
-    const { published, page = 1, limit = 20 } = req.query;
+    const { published, category, page = 1, limit = 20 } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(limit);
 
-    let where = '';
+    let where = 'WHERE 1=1';
     const params = [];
+    
     if (published === 'true') {
-      where = ' WHERE published = true';
+      where += ' AND published = true';
+    }
+    
+    if (category) {
+      params.push(category);
+      where += ` AND category = $${params.length}`;
     }
 
-    const countResult = await db.query(`SELECT COUNT(*) FROM blog_posts${where}`, params);
+    const countResult = await db.query(`SELECT COUNT(*) FROM blog_posts ${where}`, params);
     const total = parseInt(countResult.rows[0].count);
 
     params.push(parseInt(limit));
     params.push(offset);
     const dataResult = await db.query(
-      `SELECT id, title_en, title_ar, slug, excerpt_en, excerpt_ar, cover_image, tags, published, published_at, created_at, updated_at FROM blog_posts${where} ORDER BY published_at DESC NULLS LAST, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      `SELECT id, title_en, title_ar, slug, excerpt_en, excerpt_ar, cover_image, tags, category, published, published_at, created_at, updated_at FROM blog_posts ${where} ORDER BY published_at DESC NULLS LAST, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params
     );
 
@@ -45,11 +51,11 @@ exports.getBySlug = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published } = req.body;
+    const { title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, category, published } = req.body;
     const result = await db.query(
-      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, $11) RETURNING *`,
-      [title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, JSON.stringify(tags || []), published, published ? new Date() : null]
+      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, category, published, published_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, $11, $12) RETURNING *`,
+      [title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, JSON.stringify(tags || []), category || 'other', published, published ? new Date() : null]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -60,7 +66,7 @@ exports.create = async (req, res, next) => {
 exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const fields = ['title_en', 'title_ar', 'slug', 'excerpt_en', 'excerpt_ar', 'content_en', 'content_ar', 'cover_image', 'tags', 'published'];
+    const fields = ['title_en', 'title_ar', 'slug', 'excerpt_en', 'excerpt_ar', 'content_en', 'content_ar', 'cover_image', 'tags', 'category', 'published'];
     const updates = [];
     const params = [];
     let idx = 1;

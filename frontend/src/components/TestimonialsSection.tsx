@@ -53,7 +53,7 @@ export function TestimonialsSection() {
         </button>
       </div>
 
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-50 via-white to-surface p-6 sm:p-10 shadow-sm border border-border">
+      <div className="relative overflow-hidden rounded-3xl bg-white p-6 sm:p-10 shadow-sm border border-border">
         {/* Background glow */}
         <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" />

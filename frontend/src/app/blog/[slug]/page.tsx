@@ -90,9 +90,10 @@ export default function BlogPostPage() {
         </div>
       )}
 
-      <div className="prose max-w-none">
-        {locale === 'ar' ? post.content_ar : post.content_en}
-      </div>
+      <div 
+        className="prose max-w-none dark:prose-invert"
+        dangerouslySetInnerHTML={{ __html: locale === 'ar' ? (post.content_ar || '') : (post.content_en || '') }}
+      />
     </article>
   )
 }

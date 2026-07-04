@@ -219,3 +219,45 @@ export const testimonials = {
       headers: authHeaders(),
     }),
 }
+
+// Categories
+export const categories = {
+  list: (params?: Record<string, string>) => {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : ''
+    return req<{ status: string; data: import('./types').Category[] }>(`/categories${qs}`)
+  },
+  create: (data: Partial<import('./types').Category>) =>
+    req<{ status: string; data: import('./types').Category }>('/categories', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(data),
+    }),
+  update: (id: string, data: Partial<import('./types').Category>) =>
+    req<{ status: string; data: import('./types').Category }>(`/categories/${id}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(data),
+    }),
+  remove: (id: string) =>
+    req<void>(`/categories/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    }),
+}
+
+// AI Chat
+export const chat = {
+  send: (message: string, sessionId?: string) =>
+    req<{ status: string; data: { sessionId: string; reply: string } }>('/chat/send', {
+      method: 'POST',
+      body: JSON.stringify({ message, sessionId }),
+    }),
+  getAdminSessions: () =>
+    req<{ status: string; data: any[] }>('/chat/admin/sessions', {
+      headers: authHeaders(),
+    }),
+  getAdminSessionMessages: (id: string) =>
+    req<{ status: string; data: { session: any; messages: any[] } }>(`/chat/admin/sessions/${id}`, {
+      headers: authHeaders(),
+    }),
+}

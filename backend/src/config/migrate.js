@@ -47,6 +47,7 @@ module.exports = async function migrate() {
       excerpt_en TEXT, excerpt_ar TEXT,
       content_en TEXT, content_ar TEXT,
       cover_image VARCHAR(500), tags JSONB DEFAULT '[]',
+      category VARCHAR(50) DEFAULT 'other',
       published BOOLEAN DEFAULT false, published_at TIMESTAMP,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -93,6 +94,32 @@ module.exports = async function migrate() {
       content TEXT NOT NULL,
       rating INTEGER DEFAULT 5 CHECK (rating >= 1 AND rating <= 5),
       status VARCHAR(50) DEFAULT 'pending',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`);
+
+    await db.query(`CREATE TABLE IF NOT EXISTS categories (
+      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+      name_en VARCHAR(255) NOT NULL,
+      name_ar VARCHAR(255) NOT NULL,
+      type VARCHAR(50) NOT NULL, -- 'project' or 'blog'
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`);
+
+    await db.query(`CREATE TABLE IF NOT EXISTS chat_sessions (
+      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+      visitor_id VARCHAR(255),
+      status VARCHAR(50) DEFAULT 'active', -- active, closed, lead
+      lead_email VARCHAR(255),
+      lead_phone VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`);
+
+    await db.query(`CREATE TABLE IF NOT EXISTS chat_messages (
+      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+      session_id UUID REFERENCES chat_sessions(id) ON DELETE CASCADE,
+      role VARCHAR(50) NOT NULL, -- 'user', 'assistant', 'system'
+      content TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`);
 

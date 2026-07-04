@@ -46,8 +46,8 @@ export default function Home() {
     }).catch(console.error).finally(() => setLoading(false))
   }, [])
 
-  const rolesAr = ['مهندس برمجيات', 'مهندس نظم', 'مطور أنظمة خلفية', 'شغوف بهندسة البيانات']
-  const rolesEn = ['Software Engineer', 'Systems Architect', 'Backend Developer', 'Data Engineering Enthusiast']
+  const rolesAr = ['مهندس برمجيات', 'مهندس نظم', 'مطور أنظمة خلفية', 'مهتم في مجال الذكاء الاصطناعي']
+  const rolesEn = ['Software Engineer', 'Systems Architect', 'Backend Developer', 'AI Enthusiast']
   
   const [roleIndex, setRoleIndex] = useState(0)
   const [displayText, setDisplayText] = useState('')
@@ -470,60 +470,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== OPEN SOURCE (improved) ===== */}
-      <section className="mb-14">
-        <div className="mb-6 flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">{t('المصادر المفتوحة', 'Open Source')}</h2>
-            <p className="mt-1 text-sm text-text-muted">{t('مساهماتي ومشاريعي المفتوحة', 'My contributions & open projects')}</p>
-          </div>
-          <a href="https://github.com/tareq-alomari" target="_blank" rel="noreferrer"
-            className="group hidden items-center gap-1 text-sm font-medium text-primary sm:flex">
-            GitHub <ExternalLink size={12} className="transition-transform group-hover:-translate-y-0.5" />
-          </a>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              name: 'Analiyse',
-              descAr: 'منصة تحليل بيانات (تحت التطوير) — Python، Django، PostgreSQL',
-              descEn: 'Data analysis platform (WIP) — Python, Django, PostgreSQL',
-              icon: Database,
-            },
-            {
-              name: 'Portfolio API',
-              descAr: 'API متكاملة للمعرض الشخصي — .NET، Clean Architecture، C#',
-              descEn: 'Full-featured portfolio API — .NET, Clean Architecture, C#',
-              icon: Server,
-            },
-            {
-              name: 'OpenCode',
-              descAr: 'مساهمات في أدوات الذكاء الاصطناعي مفتوحة المصدر',
-              descEn: 'Contributions to open-source AI tooling',
-              icon: Terminal,
-            },
-          ].map((repo) => {
-            const Icon = repo.icon
-            return (
-              <div key={repo.name} className="rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md">
-                <div className="mb-3 flex items-center gap-2.5">
-                  <div className="rounded-lg bg-surface-alt p-2 text-text-muted">
-                    <Layers size={16} />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Globe size={14} className="text-text-muted" />
-                    <span className="text-sm font-semibold">{repo.name}</span>
-                  </div>
-                </div>
-                <p className="text-sm leading-relaxed text-text-muted">
-                  {t(repo.descAr, repo.descEn)}
-                </p>
-              </div>
-            )
-          })}
-        </div>
-      </section>
 
       {/* ===== TESTIMONIALS ===== */}
       <TestimonialsSection />
