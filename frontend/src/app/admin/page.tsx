@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale } from '@/context/LocaleContext'
 import { auth as authApi } from '@/lib/api'
@@ -18,12 +18,10 @@ export default function LoginPage() {
   const [dark, setDark] = useState(false)
   
   // Theme initialization
-  useState(() => {
-    if (typeof window !== 'undefined') {
-      const isDark = localStorage.getItem('theme') !== 'light'
-      setDark(isDark)
-    }
-  })
+  useEffect(() => {
+    const isDark = localStorage.getItem('theme') !== 'light'
+    setDark(isDark)
+  }, [])
 
   const toggleDark = () => {
     const next = !dark
