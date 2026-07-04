@@ -3,9 +3,9 @@ services:
     name: tareq-api
     runtime: node
     repo: https://github.com/tareq-alomari/portfolio
-    branch: main
+    branch: master
     rootDir: backend
-    buildCommand: npm ci --only=production
+    buildCommand: npm ci && npm run migrate
     startCommand: node src/index.js
     healthCheckPath: /api/health
     envVars:
@@ -13,10 +13,6 @@ services:
         value: production
       - key: PORT
         value: "5000"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: tareq-db
-          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL
@@ -30,7 +26,7 @@ services:
     name: tareq-frontend
     runtime: node
     repo: https://github.com/tareq-alomari/portfolio
-    branch: main
+    branch: master
     rootDir: frontend
     buildCommand: npm ci && npm run build
     startCommand: npm start
@@ -39,9 +35,3 @@ services:
         value: https://tareq-api.onrender.com/api
       - key: NEXT_PUBLIC_RECAPTCHA_SITE_KEY
         sync: false
-
-databases:
-  - name: tareq-db
-    databaseName: tareq_portfolio
-    user: tareq
-    plan: free
