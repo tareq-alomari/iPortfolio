@@ -20,7 +20,22 @@ module.exports = {
 
     if (sqliteText.trim().match(/^(SELECT|WITH|PRAGMA)/i) || sqliteText.includes('RETURNING')) {
       const rows = await db.all(sqliteText, sqliteParams);
-      // SQLite returns true/false as 1/0, we might need to map them if needed, but JS truthiness usually works.
+      // Auto-parse known JSON and Boolean fields that act differently in SQLite
+      const jsonFields = ['tech_stack', 'tags', 'value'];
+      const boolFields = ['featured', 'published', 'is_read', 'replied'];
+      
+      rows.forEach(row => {
+        jsonFields.forEach(field => {
+          if (typeof row[field] === 'string') {
+            try { row[field] = JSON.parse(row[field]); } catch (e) {}
+          }
+        });
+        boolFields.forEach(field => {
+          if (row[field] !== undefined) {
+            row[field] = Boolean(row[field]);
+          }
+        });
+      });
       return { rows, rowCount: rows.length };
     } else {
       const result = await db.run(sqliteText, sqliteParams);
