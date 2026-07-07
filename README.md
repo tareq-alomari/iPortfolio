@@ -217,7 +217,7 @@ tareq-alomari.dev/
 | `NODE_ENV` | `production` | وضع الإنتاج |
 | `PORT` | `5000` | منفذ الخادم |
 | `JWT_SECRET` | *(يُولّد تلقائياً)* | مفتاح توقيع JWT |
-| `FRONTEND_URL` | `https://tareqalomari.onrender.com` | رابط الفرونت (عدّل حسب اسم service) |
+| `FRONTEND_URL` | `https://tareq-frontend.onrender.com` | رابط الفرونت (عدّل حسب اسم service) |
 | `RECAPTCHA_SECRET_KEY` | `6Ld6YEktAAAAAKDy_BTMq_EWhIwF_JPPUgz0gWq5` | مفتاح reCAPTCHA v3 السري — من [google.com/recaptcha](https://www.google.com/recaptcha) |
 | `GROQ_API_KEY` | *(أدخل يدوياً)* | مفتاح Groq للمساعد الذكي |
 
@@ -246,7 +246,7 @@ tareq-alomari.dev/
 | المتغير | القيمة | شرح |
 |---------|--------|------|
 | `NODE_ENV` | `production` | وضع الإنتاج |
-| `NEXT_PUBLIC_API_URL` | `https://tareq-api.onrender.com/api` | رابط API (عدّل حسب اسم service) |
+| `NEXT_PUBLIC_API_URL` | `https://tareq-api.onrender.com/api` | رابط API — الباكند (عدّل حسب اسم service) |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | `6Ld6YEktAAAAAJPzH2g07NrjQ9tmZYuRacHDmcci` | مفتاح reCAPTCHA v3 العام — من [google.com/recaptcha](https://www.google.com/recaptcha) |
 
 ---
@@ -269,8 +269,8 @@ tareq-alomari.dev/
 
 | الخدمة | الرابط |
 |--------|--------|
-| 🌐 الموقع العام | [https://tareqalomari.onrender.com](https://tareqalomari.onrender.com) |
-| 🔐 لوحة التحكم | [https://tareqalomari.onrender.com/admin](https://tareqalomari.onrender.com/admin) |
+| 🌐 الموقع العام (Frontend) | [https://tareq-frontend.onrender.com](https://tareq-frontend.onrender.com) |
+| 🔐 لوحة التحكم | [https://tareq-frontend.onrender.com/admin](https://tareq-frontend.onrender.com/admin) |
 | 📡 API | [https://tareq-api.onrender.com/api](https://tareq-api.onrender.com/api) |
 | 📚 توثيق API (Swagger) | [https://tareq-api.onrender.com/api-docs](https://tareq-api.onrender.com/api-docs) |
 

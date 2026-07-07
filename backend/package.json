@@ -9,7 +9,8 @@
     "migrate": "node src/config/migrate.js",
     "seed": "node src/config/seed.js",
     "test": "jest --detectOpenHandles --forceExit",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "postinstall": "npm rebuild sqlite3 --build-from-source"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
