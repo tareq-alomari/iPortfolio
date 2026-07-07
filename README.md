@@ -8,7 +8,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-000?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
 [![Express](https://img.shields.io/badge/Express-000?logo=express)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=fff)](https://www.postgresql.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=fff)](https://www.sqlite.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](https://www.docker.com/)
 [![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=fff)](https://jestjs.io/)
 
@@ -20,7 +20,7 @@
 
 ## 📋 نظرة عامة
 
-موقع شخصي متكامل ثنائي اللغة (عربي/إنجليزي) لمهندس البرمجيات **طارق العمري**. يشمل واجهة عامة، REST API متكامل، ولوحة تحكم إدارية كاملة. بُني باستخدام **Next.js 16** + **Tailwind CSS v4** في الواجهة الأمامية و **Express** + **PostgreSQL** في الواجهة الخلفية.
+موقع شخصي متكامل ثنائي اللغة (عربي/إنجليزي) لمهندس البرمجيات **طارق العمري**. يشمل واجهة عامة، REST API متكامل، ولوحة تحكم إدارية كاملة. بُني باستخدام **Next.js 16** + **Tailwind CSS v4** في الواجهة الأمامية و **Express** + **SQLite** في الواجهة الخلفية.
 
 ---
 
@@ -64,7 +64,7 @@
 |--------|---------|
 | **الواجهة الأمامية** | Next.js 16، TypeScript، Tailwind CSS v4، Lucide Icons |
 | **الواجهة الخلفية** | Node.js، Express، JWT، Multer، express-validator |
-| **قاعدة البيانات** | PostgreSQL 16، `pg` (SQL خام، استعلامات مُعممة) |
+| **قاعدة البيانات** | SQLite (ملف `database.sqlite`، لا يحتاج خادم DB) |
 | **التوثيق** | Swagger (swagger-jsdoc + swagger-ui-express) |
 | **الاختبارات** | Jest، Supertest |
 | **السجلات** | Winston، Morgan |
@@ -78,23 +78,14 @@
 
 ### المتطلبات
 - Node.js ≥ 20
-- PostgreSQL 16
 - Docker (اختياري)
 
-### 1. إعداد قاعدة البيانات
-```bash
-psql -U postgres -c "CREATE DATABASE tareq_portfolio;"
-psql -U postgres -c "CREATE USER tareq WITH PASSWORD 'tareq';"
-psql -U postgres -c "GRANT ALL ON DATABASE tareq_portfolio TO tareq;"
-```
-
-### 2. ضبط المتغيرات
+### 1. ضبط المتغيرات
 ```bash
 cp backend/.env.example backend/.env
-# عدّل backend/.env ببيانات قاعدة البيانات الخاصة بك
 ```
 
-### 3. تشغيل المشروع (بأمر واحد)
+### 2. تشغيل المشروع (بأمر واحد)
 ```bash
 ./scripts/dev.sh
 ```
@@ -126,7 +117,7 @@ cd frontend && npm install && npm run dev
 docker compose up --build
 ```
 
-يشغّل PostgreSQL 16، API (منفذ 5000)، والواجهة الأمامية (منفذ 3000).
+يشغّل SQLite، API (منفذ 5000)، والواجهة الأمامية (منفذ 3000). لا يحتاج إلى PostgreSQL.
 
 ---
 
@@ -194,9 +185,94 @@ tareq-alomari.dev/
 
 | العملية | المشغّل | الحالة |
 |---------|---------|--------|
-| اختبارات الباك اند | Push إلى `master` (backend/**) | ✅ |
-| بناء الفرونت اند | Push إلى `master` (frontend/**) | ✅ |
-| نشر على Render | Push إلى `master` | 🚀 |
+| اختبارات الباك اند | Push إلى `main` (backend/**) | ✅ |
+| بناء الفرونت اند | Push إلى `main` (frontend/**) | ✅ |
+| نشر على Render | Push إلى `main` | 🚀 |
+
+---
+
+## 🚀 نشر الإنتاج (Production Deployment)
+
+### 📦 نشر Backend (API) على Render
+
+#### 1️⃣ إنشاء Web Service
+
+من [Render Dashboard](https://dashboard.render.com) ← **New +** ← **Web Service** ← اربط مستودع GitHub.
+
+| الإعداد | القيمة |
+|---------|--------|
+| **Name** | `tareq-api` |
+| **Root Directory** | `backend` |
+| **Runtime** | `Node` |
+| **Build Command** | `npm ci && npm run migrate` |
+| **Start Command** | `node src/index.js` |
+| **Health Check Path** | `/api/health` |
+| **Branch** | `main` |
+| **Plan** | `Free` |
+
+#### 2️⃣ متغيرات البيئة
+
+| المتغير | القيمة | شرح |
+|---------|--------|------|
+| `NODE_ENV` | `production` | وضع الإنتاج |
+| `PORT` | `5000` | منفذ الخادم |
+| `JWT_SECRET` | *(يُولّد تلقائياً)* | مفتاح توقيع JWT |
+| `FRONTEND_URL` | `https://tareqalomari.onrender.com` | رابط الفرونت (عدّل حسب اسم service) |
+| `RECAPTCHA_SECRET_KEY` | *(أدخل يدوياً)* | مفتاح reCAPTCHA v3 السري |
+| `GROQ_API_KEY` | *(أدخل يدوياً)* | مفتاح Groq للمساعد الذكي |
+
+> **ملاحظة**: قاعدة البيانات SQLite (ملف `database.sqlite`) — لا تحتاج أي إعدادات DB خارجية. البيانات تُحفظ داخل الـ service وقد تُفقد عند إعادة البناء من الصفر.
+
+---
+
+### 🌐 نشر Frontend (Next.js) على Render
+
+#### 1️⃣ إنشاء Web Service
+
+من [Render Dashboard](https://dashboard.render.com) ← **New +** ← **Web Service** ← اربط مستودع GitHub.
+
+| الإعداد | القيمة |
+|---------|--------|
+| **Name** | `tareq-frontend` |
+| **Root Directory** | `frontend` |
+| **Runtime** | `Node` |
+| **Build Command** | `npm ci && npm run build` |
+| **Start Command** | `npm start` |
+| **Branch** | `main` |
+| **Plan** | `Free` |
+
+#### 2️⃣ متغيرات البيئة
+
+| المتغير | القيمة | شرح |
+|---------|--------|------|
+| `NODE_ENV` | `production` | وضع الإنتاج |
+| `NEXT_PUBLIC_API_URL` | `https://tareq-api.onrender.com/api` | رابط API (عدّل حسب اسم service) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | *(أدخل يدوياً)* | مفتاح reCAPTCHA v3 العام |
+
+---
+
+### 🚀 النشر التلقائي عبر `render.yaml` (Blueprint)
+
+المشروع يحتوي على ملف [`render.yaml`](./render.yaml) الذي يحدد الخدمات تلقائياً. يكفي ربط المستودع من:
+
+[Render Dashboard](https://dashboard.render.com) ← **New +** ← **Blueprint** ← اربط مستودع GitHub.
+
+سيقوم Render بقراءة `render.yaml` وإنشاء الخدمتين تلقائياً:
+- `tareq-api` (Backend)
+- `tareq-frontend` (Frontend)
+
+> **💡 نصيحة**: استخدم Blueprint للنشر السريع، ثم أضف المتغيرات السرية يدوياً (`RECAPTCHA_SECRET_KEY`، `GROQ_API_KEY`، `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`).
+
+---
+
+### 🔗 الروابط بعد النشر
+
+| الخدمة | الرابط |
+|--------|--------|
+| 🌐 الموقع العام | [https://tareqalomari.onrender.com](https://tareqalomari.onrender.com) |
+| 🔐 لوحة التحكم | [https://tareqalomari.onrender.com/admin](https://tareqalomari.onrender.com/admin) |
+| 📡 API | [https://tareq-api.onrender.com/api](https://tareq-api.onrender.com/api) |
+| 📚 توثيق API (Swagger) | [https://tareq-api.onrender.com/api-docs](https://tareq-api.onrender.com/api-docs) |
 
 ---
 
