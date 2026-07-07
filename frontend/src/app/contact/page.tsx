@@ -248,7 +248,7 @@ export default function ContactPage() {
 
           {/* Download Resume */}
           <a
-            href="/Tareq-AlOmari-CV.pdf"
+            href="https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf"
             target="_blank"
             rel="noreferrer"
             className="group flex items-center gap-3 rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md"

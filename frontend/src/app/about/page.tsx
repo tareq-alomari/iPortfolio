@@ -282,7 +282,7 @@ export default function AboutPage() {
               </div>
 
               <a
-                href="/Tareq-AlOmari-CV.pdf"
+                href="https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf"
                 target="_blank"
                 rel="noreferrer"
                 className="group flex items-center justify-between rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md"
@@ -531,7 +531,7 @@ export default function AboutPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-primary shadow-lg transition-all hover:bg-white/90 hover:-translate-y-0.5">
               <Mail size={16} /> {t('تواصل معي', 'Get in Touch')}
             </Link>
-            <a href="/Tareq-AlOmari-CV.pdf" target="_blank" rel="noreferrer"
+            <a href="https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf" target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5">
               <Download size={16} /> {t('السيرة الذاتية', 'Resume')}
             </a>
