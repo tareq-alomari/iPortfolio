@@ -218,7 +218,7 @@ tareq-alomari.dev/
 | `PORT` | `5000` | منفذ الخادم |
 | `JWT_SECRET` | *(يُولّد تلقائياً)* | مفتاح توقيع JWT |
 | `FRONTEND_URL` | `https://tareqalomari.onrender.com` | رابط الفرونت (عدّل حسب اسم service) |
-| `RECAPTCHA_SECRET_KEY` | *(أدخل يدوياً)* | مفتاح reCAPTCHA v3 السري |
+| `RECAPTCHA_SECRET_KEY` | `6Ld6YEktAAAAAKDy_BTMq_EWhIwF_JPPUgz0gWq5` | مفتاح reCAPTCHA v3 السري — من [google.com/recaptcha](https://www.google.com/recaptcha) |
 | `GROQ_API_KEY` | *(أدخل يدوياً)* | مفتاح Groq للمساعد الذكي |
 
 > **ملاحظة**: قاعدة البيانات SQLite (ملف `database.sqlite`) — لا تحتاج أي إعدادات DB خارجية. البيانات تُحفظ داخل الـ service وقد تُفقد عند إعادة البناء من الصفر.
@@ -247,7 +247,7 @@ tareq-alomari.dev/
 |---------|--------|------|
 | `NODE_ENV` | `production` | وضع الإنتاج |
 | `NEXT_PUBLIC_API_URL` | `https://tareq-api.onrender.com/api` | رابط API (عدّل حسب اسم service) |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | *(أدخل يدوياً)* | مفتاح reCAPTCHA v3 العام |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | `6Ld6YEktAAAAAJPzH2g07NrjQ9tmZYuRacHDmcci` | مفتاح reCAPTCHA v3 العام — من [google.com/recaptcha](https://www.google.com/recaptcha) |
 
 ---
 
@@ -261,7 +261,7 @@ tareq-alomari.dev/
 - `tareq-api` (Backend)
 - `tareq-frontend` (Frontend)
 
-> **💡 نصيحة**: استخدم Blueprint للنشر السريع، ثم أضف المتغيرات السرية يدوياً (`RECAPTCHA_SECRET_KEY`، `GROQ_API_KEY`، `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`).
+> **💡 نصيحة**: استخدم Blueprint للنشر السريع، ثم أضف المتغيرات السرية يدوياً (`GROQ_API_KEY`). بقية المتغيرات مضمنة في الجداول أعلاه.
 
 ---
 
