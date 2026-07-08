@@ -103,33 +103,115 @@ module.exports = async function seed() {
   }
 
   // === BLOG POSTS ===
-  const dummyEn = `## Overview
-In the rapidly evolving world of software engineering, understanding the core concepts and best practices is essential. This article dives deep into the architecture, implementation, and optimization techniques that every professional developer should master.
-
-### Key Concepts
-1. **Clean Architecture**: Decoupling your business logic from external frameworks to ensure your codebase is highly maintainable and testable.
-2. **Performance Optimization**: Utilizing advanced caching mechanisms, database indexing, and asynchronous processing to reduce latency and handle high throughput.
-3. **Security First**: Implementing strict authentication, rate limiting, and data validation to safeguard your system against modern vulnerabilities.
-
-### Conclusion
-By adopting these enterprise-level standards, teams can deploy robust systems that scale seamlessly. Keep experimenting, measure your performance metrics, and always strive for code excellence.`;
-
-  const dummyAr = `## نظرة عامة
-في عالم هندسة البرمجيات سريع التطور، يعد فهم المفاهيم الأساسية وأفضل الممارسات أمراً بالغ الأهمية. يتعمق هذا المقال في تفاصيل البنية الهندسية، وآليات التنفيذ، وتقنيات تحسين الأداء التي يجب على كل مطور محترف إتقانها.
-
-### المفاهيم الأساسية
-1. **البنية النظيفة (Clean Architecture)**: فصل المنطق البرمجي الأساسي عن أطر العمل الخارجية لضمان سهولة الصيانة وقابلية الاختبار.
-2. **تحسين الأداء**: استخدام آليات التخزين المؤقت (Caching) المتقدمة، وفهرسة قواعد البيانات، والمعالجة غير المتزامنة لتقليل التأخير الزمني وتحمل الضغط العالي.
-3. **الأمان أولاً**: تطبيق أنظمة مصادقة صارمة، وتقييد معدل الطلبات (Rate Limiting)، والتحقق من صحة البيانات لحماية نظامك من الثغرات الحديثة.
-
-### الخلاصة
-من خلال تبني هذه المعايير المؤسسية، يمكن للفرق البرمجية نشر أنظمة قوية تتوسع بسلاسة. استمر في التجربة، وقم بقياس مقاييس الأداء الخاصة بك، واسعَ دائماً للتميز البرمجي.`;
-
   const blogPosts = [
-    { title_en: 'Building Scalable REST APIs with Node.js and Express', title_ar: 'بناء REST APIs قابلة للتوسع باستخدام Node.js و Express', slug: 'scalable-rest-apis-nodejs', excerpt_en: 'A comprehensive guide to building production-ready REST APIs with middleware, validation, error handling, and security best practices.', excerpt_ar: 'دليل شامل لبناء REST APIs جاهزة للإنتاج مع middleware والتحقق ومعالجة الأخطاء وأفضل ممارسات الأمان.', tags: ['backend', 'Node.js', 'API'], published: true },
-    { title_en: 'Introduction to PostgreSQL for Backend Developers', title_ar: 'مقدمة في PostgreSQL لمطوري الواجهات الخلفية', slug: 'intro-postgresql-backend', excerpt_en: 'Learn PostgreSQL fundamentals: indexing, query optimization, migrations, and best practices for backend applications.', excerpt_ar: 'تعلم أساسيات PostgreSQL: الفهرسة، تحسين الاستعلامات، الترحيلات، وأفضل الممارسات لتطبيقات الباك اند.', tags: ['database', 'PostgreSQL', 'backend'], published: true },
-    { title_en: 'Docker for Development: A Practical Guide', title_ar: 'Docker للتطوير: دليل عملي', slug: 'docker-practical-guide', excerpt_en: 'From zero to Docker: containerizing your applications, multi-stage builds, and Docker Compose for development workflows.', excerpt_ar: 'من الصفر إلى Docker: حزم تطبيقاتك في حاويات، بناء متعدد المراحل، و Docker Compose لسير العمل التطويري.', tags: ['docker', 'devops', 'deployment'], published: false },
-    { title_en: 'AI in Backend Systems: Practical Integration Guide', title_ar: 'الذكاء الاصطناعي في الأنظمة الخلفية: دليل تكامل عملي', slug: 'ai-backend-integration', excerpt_en: 'How to integrate AI/ML models into your backend systems for intelligent features like recommendations and classification.', excerpt_ar: 'كيف تدمج نماذج الذكاء الاصطناعي في أنظمتك الخلفية لميزات ذكية مثل التوصيات والتصنيف.', tags: ['AI', 'ML', 'backend', 'Python'], published: true },
+    { 
+      title_en: 'Building Scalable REST APIs with Node.js and Express', 
+      title_ar: 'بناء REST APIs قابلة للتوسع باستخدام Node.js و Express', 
+      slug: 'scalable-rest-apis-nodejs', 
+      excerpt_en: 'A comprehensive guide to building production-ready REST APIs with middleware, validation, error handling, and security best practices.', 
+      excerpt_ar: 'دليل شامل لبناء REST APIs جاهزة للإنتاج مع middleware والتحقق ومعالجة الأخطاء وأفضل ممارسات الأمان.', 
+      tags: ['backend', 'Node.js', 'API'], 
+      published: true,
+      content_en: `## Introduction
+When building backend services, scalability and maintainability are crucial. Node.js and Express provide a lightweight yet powerful foundation for REST APIs.
+
+### Architecture Patterns
+Using the **Controller-Service-Repository** pattern ensures your code remains decoupled. 
+- **Controllers** handle HTTP requests.
+- **Services** contain business logic.
+- **Repositories** manage database interactions.
+
+### Security Best Practices
+Always implement rate limiting, CORS policies, and JWT validation. Never trust user input without sanitization.`,
+      content_ar: `## مقدمة
+عند بناء خدمات الواجهة الخلفية، تعتبر القابلية للتوسع وسهولة الصيانة من الأمور الحاسمة. يوفر Node.js و Express أساساً خفيفاً وقوياً لبناء واجهات برمجة التطبيقات (REST APIs).
+
+### الأنماط الهندسية
+استخدام نمط **Controller-Service-Repository** يضمن بقاء الكود الخاص بك غير متشابك.
+- **وحدات التحكم (Controllers)** تتعامل مع طلبات HTTP.
+- **الخدمات (Services)** تحتوي على المنطق البرمجي للأعمال.
+- **المستودعات (Repositories)** تدير التفاعلات مع قاعدة البيانات.
+
+### أفضل ممارسات الأمان
+قم دائماً بتطبيق تقييد معدل الطلبات (Rate Limiting)، وسياسات CORS، والتحقق من صحة JWT. لا تثق أبداً بمدخلات المستخدم دون تعقيمها.`
+    },
+    { 
+      title_en: 'Introduction to PostgreSQL for Backend Developers', 
+      title_ar: 'مقدمة في PostgreSQL لمطوري الواجهات الخلفية', 
+      slug: 'intro-postgresql-backend', 
+      excerpt_en: 'Learn PostgreSQL fundamentals: indexing, query optimization, migrations, and best practices for backend applications.', 
+      excerpt_ar: 'تعلم أساسيات PostgreSQL: الفهرسة، تحسين الاستعلامات، الترحيلات، وأفضل الممارسات لتطبيقات الباك اند.', 
+      tags: ['database', 'PostgreSQL', 'backend'], 
+      published: true,
+      content_en: `## Why PostgreSQL?
+PostgreSQL is the world's most advanced open-source relational database. It offers powerful features like JSONB support, advanced indexing, and complex joins.
+
+### Indexing Strategies
+Indexes are critical for read performance. Use **B-Tree** indexes for exact matches and ranges, and **GIN** indexes for JSONB or full-text search.
+
+### Query Optimization
+Always use the \`EXPLAIN ANALYZE\` command to understand how your queries are executed and identify bottlenecks.`,
+      content_ar: `## لماذا PostgreSQL؟
+تعد PostgreSQL قاعدة البيانات العلائقية مفتوحة المصدر الأكثر تقدماً في العالم. فهي توفر ميزات قوية مثل دعم JSONB، والفهرسة المتقدمة، والصلات المعقدة (Joins).
+
+### استراتيجيات الفهرسة
+الفهارس ضرورية لأداء القراءة. استخدم فهارس **B-Tree** للتطابق التام والنطاقات، وفهارس **GIN** للبحث في نصوص JSONB أو البحث النصي الكامل.
+
+### تحسين الاستعلامات
+استخدم دائماً أمر \`EXPLAIN ANALYZE\` لفهم كيفية تنفيذ استعلاماتك وتحديد نقاط الاختناق في الأداء.`
+    },
+    { 
+      title_en: 'Docker for Development: A Practical Guide', 
+      title_ar: 'Docker للتطوير: دليل عملي', 
+      slug: 'docker-practical-guide', 
+      excerpt_en: 'From zero to Docker: containerizing your applications, multi-stage builds, and Docker Compose for development workflows.', 
+      excerpt_ar: 'من الصفر إلى Docker: حزم تطبيقاتك في حاويات، بناء متعدد المراحل، و Docker Compose لسير العمل التطويري.', 
+      tags: ['docker', 'devops', 'deployment'], 
+      published: false,
+      content_en: `## Containerization Benefits
+Docker ensures your application runs consistently across different environments, eliminating the "it works on my machine" problem.
+
+### Dockerfile Best Practices
+- **Multi-stage builds:** Reduce image size by separating the build environment from the runtime environment.
+- **Use .dockerignore:** Prevent unnecessary files from bloating the image context.
+
+### Docker Compose
+Use \`docker-compose.yml\` to orchestrate multi-container applications (e.g., Node.js app + PostgreSQL database + Redis cache) easily.`,
+      content_ar: `## فوائد الحاويات (Containerization)
+يضمن Docker تشغيل تطبيقك بشكل متسق عبر بيئات مختلفة، مما يقضي على مشكلة "إنه يعمل على جهازي".
+
+### أفضل ممارسات Dockerfile
+- **البناء متعدد المراحل:** قلل من حجم الصورة عن طريق فصل بيئة البناء عن بيئة التشغيل.
+- **استخدام .dockerignore:** امنع الملفات غير الضرورية من تضخيم سياق الصورة.
+
+### Docker Compose
+استخدم \`docker-compose.yml\` لتنسيق التطبيقات متعددة الحاويات (مثل: تطبيق Node.js + قاعدة بيانات PostgreSQL + تخزين مؤقت Redis) بسهولة.`
+    },
+    { 
+      title_en: 'AI in Backend Systems: Practical Integration Guide', 
+      title_ar: 'الذكاء الاصطناعي في الأنظمة الخلفية: دليل تكامل عملي', 
+      slug: 'ai-backend-integration', 
+      excerpt_en: 'How to integrate AI/ML models into your backend systems for intelligent features like recommendations and classification.', 
+      excerpt_ar: 'كيف تدمج نماذج الذكاء الاصطناعي في أنظمتك الخلفية لميزات ذكية مثل التوصيات والتصنيف.', 
+      tags: ['AI', 'ML', 'backend', 'Python'], 
+      published: true,
+      content_en: `## AI Integration Strategies
+Adding Artificial Intelligence to your backend allows you to automate tasks and provide smart features like content recommendation.
+
+### Calling LLM APIs
+Integrating Large Language Models (like OpenAI or Groq) usually involves REST API calls. Ensure you handle latency by running these tasks asynchronously.
+
+### RAG (Retrieval-Augmented Generation)
+To give AI context about your domain, use RAG. Store your documents in a Vector Database (like Pinecone or pgvector), retrieve relevant chunks, and pass them to the LLM.`,
+      content_ar: `## استراتيجيات دمج الذكاء الاصطناعي
+تتيح لك إضافة الذكاء الاصطناعي إلى واجهتك الخلفية أتمتة المهام وتوفير ميزات ذكية مثل التوصية بالمحتوى.
+
+### استدعاء واجهات برمجة تطبيقات LLM
+يتضمن دمج النماذج اللغوية الكبيرة (مثل OpenAI أو Groq) عادةً استدعاءات REST API. تأكد من التعامل مع التأخير الزمني عن طريق تشغيل هذه المهام بشكل غير متزامن.
+
+### التوليد المعزز بالاسترجاع (RAG)
+لإعطاء سياق للذكاء الاصطناعي حول مجالك، استخدم RAG. قم بتخزين مستنداتك في قاعدة بيانات متجهة (مثل Pinecone أو pgvector)، واسترجع الأجزاء ذات الصلة، ومررها إلى النموذج اللغوي.`
+    },
   ];
 
   await db.query('DELETE FROM blog_posts');
@@ -139,7 +221,7 @@ By adopting these enterprise-level standards, teams can deploy robust systems th
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
-        dummyEn, dummyAr,
+        post.content_en, post.content_ar,
         JSON.stringify(post.tags),
         post.published,
         post.published ? new Date().toISOString() : null,

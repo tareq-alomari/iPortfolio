@@ -60,7 +60,7 @@ export default function AdminAIPage() {
                     {s.status === 'lead' ? t('عميل محتمل', 'Lead') : t('محادثة', 'Chat')}
                   </span>
                   <span className="text-[10px] text-text-muted">
-                    {new Date(s.updated_at).toLocaleTimeString(locale === 'ar' ? 'ar-SA' : 'en-US')}
+                    {s.updated_at ? new Date(s.updated_at.replace(' ', 'T') + (!s.updated_at.includes('Z') ? 'Z' : '')).toLocaleTimeString(locale === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) : ''}
                   </span>
                 </div>
                 <div className="text-xs text-text-muted line-clamp-1 break-all" dir="ltr">
