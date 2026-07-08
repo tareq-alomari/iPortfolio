@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useLocale } from '@/context/LocaleContext'
 import { projects as projectsApi, skills as skillsApi, settings as settingsApi } from '@/lib/api'
 import type { Project, Skill, Settings } from '@/lib/types'
@@ -163,9 +164,12 @@ export default function Home() {
               <div className="relative h-64 w-64 md:h-80 md:w-80 lg:h-[400px] lg:w-[400px]">
                 <div className="gradient-border h-full w-full rounded-full p-1.5 shadow-2xl overflow-hidden">
                   <div className="h-full w-full rounded-full overflow-hidden bg-white">
-                    <img 
+                    <Image 
                       src="/images/me.jpg" 
                       alt="Tareq Al-Omari" 
+                      width={400}
+                      height={400}
+                      priority
                       className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                     />
                   </div>

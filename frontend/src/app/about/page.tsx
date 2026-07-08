@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useLocale } from '@/context/LocaleContext'
 import { settings as api, skills as skillsApi, projects as projectsApi } from '@/lib/api'
 import type { Settings, Skill, Project } from '@/lib/types'
@@ -163,7 +164,7 @@ export default function AboutPage() {
           <div className="mb-6 relative">
             <div className="absolute -inset-2 animate-pulse rounded-full bg-gradient-to-tr from-primary to-secondary blur-md opacity-30" />
             <div className="relative h-32 w-32 md:h-40 md:w-40 overflow-hidden rounded-full border-4 border-white shadow-xl">
-              <img src="/images/me.jpg" alt="Tareq Al-Omari" className="h-full w-full object-cover transition-transform duration-500 hover:scale-110" />
+              <Image src="/images/me.jpg" alt="Tareq Al-Omari" width={160} height={160} priority className="h-full w-full object-cover transition-transform duration-500 hover:scale-110" />
             </div>
           </div>
 
