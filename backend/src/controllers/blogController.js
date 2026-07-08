@@ -17,7 +17,7 @@ exports.getAll = async (req, res, next) => {
       where += ` AND category = $${params.length}`;
     }
 
-    const countResult = await db.query(`SELECT COUNT(*) FROM blog_posts ${where}`, params);
+    const countResult = await db.query(`SELECT COUNT(*) AS count FROM blog_posts ${where}`, params);
     const total = parseInt(countResult.rows[0].count);
 
     params.push(parseInt(limit));

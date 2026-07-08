@@ -11,7 +11,7 @@ exports.getAll = async (req, res, next) => {
 
 exports.getUnreadCount = async (req, res, next) => {
   try {
-    const result = await db.query('SELECT COUNT(*) FROM messages WHERE is_read = false');
+    const result = await db.query('SELECT COUNT(*) AS count FROM messages WHERE is_read = 0');
     res.json({ count: parseInt(result.rows[0].count) });
   } catch (err) {
     next(err);
