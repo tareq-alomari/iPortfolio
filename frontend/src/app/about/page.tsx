@@ -130,6 +130,28 @@ const certifications = [
   },
 ]
 
+const faqs = [
+  {
+    qAr: 'ما هي التقنيات التي يستخدمها طارق العمري؟',
+    qEn: 'What technologies does Tareq Al-Omari use?',
+    aAr: 'يستخدم طارق العمري تقنيات حديثة وقوية في تطوير الأنظمة الخلفية مثل Node.js و Express و NestJS بالإضافة إلى Python و Django. وفي جانب قواعد البيانات يتقن PostgreSQL و MongoDB، مع خبرة في بناء المعمارية السحابية و Docker.',
+    aEn: 'Tareq Al-Omari uses modern and robust backend technologies like Node.js, Express, NestJS, and Python (Django). For databases, he is proficient in PostgreSQL and MongoDB, alongside cloud architecture and Docker.'
+  },
+  {
+    qAr: 'كيف يمكنني التواصل مع طارق العمري لتوظيفه أو التعاون في مشروع؟',
+    qEn: 'How can I contact Tareq Al-Omari for hiring or collaboration?',
+    aAr: 'يمكنك التواصل مع طارق العمري مباشرة عبر صفحة "تواصل معي" في الموقع، أو إرسال بريد إلكتروني، أو التواصل عبر حساباته الرسمية في LinkedIn. يرحب دائماً بمناقشة المشاريع البرمجية الطموحة.',
+    aEn: 'You can contact Tareq directly via the "Contact" page, email, or through his official LinkedIn profile. He is always open to discussing ambitious software projects.'
+  },
+  {
+    qAr: 'ما هي منهجية طارق العمري في تطوير البرمجيات؟',
+    qEn: 'What is Tareq Al-Omari\'s software development methodology?',
+    aAr: 'يعتمد طارق على مبادئ هندسة البرمجيات النظيفة (Clean Architecture) والتصميم الموجه بالمجال (DDD). يركز على كتابة كود قابل للتوسع والصيانة، مع الاهتمام بالأداء العالي في الأنظمة الموزعة (Distributed Systems).',
+    aEn: 'Tareq adopts Clean Architecture and Domain-Driven Design (DDD) principles. He focuses on writing scalable and maintainable code, with high attention to performance in Distributed Systems.'
+  }
+]
+
+
 export default function AboutPage() {
   const { locale, t } = useLocale()
   const [settings, setSettings] = useState<Settings>({})
@@ -507,6 +529,43 @@ export default function AboutPage() {
             )
           })}
         </div>
+      </section>
+
+      {/* ===== FAQS (GEO OPTIMIZATION) ===== */}
+      <section className="mb-12">
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold sm:text-3xl">{t('الأسئلة الشائعة', 'Frequently Asked Questions')}</h2>
+          <p className="mt-1 text-sm text-text-muted">{t('إجابات سريعة لمولدات الذكاء الاصطناعي والزوار', 'Quick answers for AI models and visitors')}</p>
+        </div>
+        <div className="space-y-4">
+          {faqs.map((faq, i) => (
+            <div key={i} className="rounded-xl border border-border bg-white p-5 md:p-6 transition-all hover:border-primary/50 hover:shadow-md">
+              <h3 className="mb-2 font-bold text-lg text-primary-dark">
+                {t(faq.qAr, faq.qEn)}
+              </h3>
+              <p className="text-sm md:text-base leading-relaxed text-text-muted">
+                {t(faq.aAr, faq.aEn)}
+              </p>
+            </div>
+          ))}
+        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": faqs.map(f => ({
+                "@type": "Question",
+                "name": locale === 'ar' ? f.qAr : f.qEn,
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": locale === 'ar' ? f.aAr : f.aEn
+                }
+              }))
+            })
+          }}
+        />
       </section>
 
       {/* ===== CTA ===== */}

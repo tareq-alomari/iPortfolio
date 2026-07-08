@@ -94,6 +94,24 @@ export default function BlogPostPage() {
         className="prose max-w-none dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: locale === 'ar' ? (post.content_ar || '') : (post.content_en || '') }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": locale === 'ar' ? post.title_ar : post.title_en,
+            "image": post.cover_image ? [post.cover_image] : [],
+            "datePublished": post.published_at,
+            "dateModified": post.updated_at || post.published_at,
+            "author": [{
+                "@type": "Person",
+                "name": "Tareq Al-Omari",
+                "url": "https://tareqalomari.dev"
+              }]
+          })
+        }}
+      />
     </article>
   )
 }

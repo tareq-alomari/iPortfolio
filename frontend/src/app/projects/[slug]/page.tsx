@@ -183,6 +183,24 @@ export default function ProjectDetailPage() {
           </div>
         )}
       </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            "name": locale === 'ar' ? project.title_ar : project.title_en,
+            "description": locale === 'ar' ? project.brief_ar : project.brief_en,
+            "programmingLanguage": project.tech_stack || [],
+            "codeRepository": project.github_url || "",
+            "author": {
+              "@type": "Person",
+              "name": "Tareq Al-Omari",
+              "url": "https://tareqalomari.dev"
+            }
+          })
+        }}
+      />
     </div>
   )
 }
