@@ -3,7 +3,8 @@ import type {
   AuthResponse, User, Settings, UploadResponse,
 } from './types'
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
+const isProd = process.env.NODE_ENV === 'production'
+const API = process.env.NEXT_PUBLIC_API_URL || (isProd ? 'https://tareq-api.onrender.com/api' : 'http://localhost:5000/api')
 
 class ApiError extends Error {
   status: number
