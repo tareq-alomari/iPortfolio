@@ -1,26 +1,4 @@
 const db = require('../config/database');
-const https = require('https');
-
-async function verifyRecaptcha(token) {
-  const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return true;
-  return new Promise((resolve) => {
-    const data = `secret=${secret}&response=${token}`;
-    const req = https.request({
-      hostname: 'www.google.com', path: '/recaptcha/api/siteverify', method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(data) },
-    }, (res) => {
-      let body = '';
-      res.on('data', (c) => body += c);
-      res.on('end', () => {
-        try { const r = JSON.parse(body); resolve(r.success); } catch { resolve(false); }
-      });
-    });
-    req.on('error', () => resolve(false));
-    req.write(data);
-    req.end();
-  });
-}
 
 exports.getAll = async (req, res, next) => {
   try {
@@ -42,10 +20,7 @@ exports.getUnreadCount = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { name, email, subject, message, recaptchaToken } = req.body;
-    if (!(await verifyRecaptcha(recaptchaToken))) {
-      return res.status(400).json({ error: 'reCAPTCHA verification failed' });
-    }
+    const { name, email, subject, message } = req.body;
     const result = await db.query(
       'INSERT INTO messages (name, email, subject, message) VALUES ($1,$2,$3,$4) RETURNING *',
       [name, email, subject, message]

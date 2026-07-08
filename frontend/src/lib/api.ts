@@ -122,7 +122,7 @@ export const messages = {
   list: () => req<Message[]>('/messages', { headers: authHeaders() }),
   unreadCount: () =>
     req<{ count: number }>('/messages/unread/count', { headers: authHeaders() }),
-  create: (data: { name: string; email: string; subject?: string; message: string; recaptchaToken?: string }) =>
+  create: (data: { name: string; email: string; subject?: string; message: string }) =>
     req<Message>('/messages', {
       method: 'POST',
       body: JSON.stringify(data),

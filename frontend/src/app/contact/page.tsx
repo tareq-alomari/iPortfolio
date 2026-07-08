@@ -1,16 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useLocale } from '@/context/LocaleContext'
 import { messages as api } from '@/lib/api'
 import { Send, CheckCircle2, Mail, MessageSquare } from 'lucide-react'
 import Link from 'next/link'
-
-declare global {
-  interface Window { grecaptcha?: { execute: (key: string, opts: { action: string }) => Promise<string> } }
-}
-
-const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''
 
 export default function ContactPage() {
   const { t, locale } = useLocale()
@@ -18,26 +12,12 @@ export default function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (RECAPTCHA_SITE_KEY && !document.querySelector('script[src*="recaptcha"]')) {
-      const s = document.createElement('script')
-      s.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`
-      s.async = true
-      document.head.appendChild(s)
-    }
-  }, [])
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
 
-    let recaptchaToken = ''
-    if (RECAPTCHA_SITE_KEY && window.grecaptcha) {
-      recaptchaToken = await window.grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'submit' })
-    }
-
     try {
-      await api.create({ ...form, recaptchaToken })
+      await api.create(form)
       setStatus('success')
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err: any) {
