@@ -7,10 +7,10 @@ uploads/
 .DS_Store
 dist/
 build/
-assets/
-forms/
-images/
-public/
+/assets/
+/forms/
+/images/
+/public/
 /models/
 /routes/
 /templates/
