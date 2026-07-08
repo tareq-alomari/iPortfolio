@@ -11,11 +11,11 @@ assets/
 forms/
 images/
 public/
-models/
-routes/
-templates/
-utils/
-middleware/
+/models/
+/routes/
+/templates/
+/utils/
+/middleware/
 .vscode/
 chat.html
 index.html
