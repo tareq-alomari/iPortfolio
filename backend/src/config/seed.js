@@ -95,11 +95,17 @@ module.exports = async function seed() {
 
   await db.query('DELETE FROM projects');
   for (const p of projects) {
-    await db.query(
-      `INSERT INTO projects (title_en, title_ar, slug, brief_en, brief_ar, role, tech_stack, year, category, featured, display_order, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'published') ON CONFLICT (slug) DO NOTHING`,
-      [p.title_en, p.title_ar, p.slug, p.brief_en, p.brief_ar, 'Solo Developer', JSON.stringify(p.tech), p.year, p.category, p.featured, p.order]
+    const coverImage = `/images/projects/${p.slug}.png`;
+    const result = await db.query(
+      `SELECT COUNT(*) AS cnt FROM projects WHERE slug = $1`, [p.slug]
     );
+    if (Number(result.rows[0].cnt) === 0) {
+      await db.query(
+        `INSERT INTO projects (title_en, title_ar, slug, brief_en, brief_ar, role, tech_stack, year, category, featured, display_order, status, cover_image)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'published', $12)`,
+        [p.title_en, p.title_ar, p.slug, p.brief_en, p.brief_ar, 'Solo Developer', JSON.stringify(p.tech), p.year, p.category, p.featured, p.order, coverImage]
+      );
+    }
   }
 
   // === BLOG POSTS ===
