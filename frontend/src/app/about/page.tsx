@@ -180,7 +180,7 @@ export default function AboutPage() {
   }, [])
 
   const groups = skills.reduce<Record<string, Skill[]>>((acc, s) => {
-    ;(acc[s.category] ||= []).push(s)
+    ; (acc[s.category] ||= []).push(s)
     return acc
   }, {})
 
@@ -189,7 +189,7 @@ export default function AboutPage() {
       {/* ===== HERO ===== */}
       <section className="relative mb-16 overflow-hidden rounded-3xl bg-white p-8 text-center md:p-16 border border-border shadow-sm">
         <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
-        
+
         <div className="relative z-10 flex flex-col items-center">
           <div className="mb-6 relative">
             <div className="absolute -inset-2 animate-pulse rounded-full bg-gradient-to-tr from-primary to-secondary blur-md opacity-30" />
@@ -202,17 +202,17 @@ export default function AboutPage() {
             <Award size={14} className="text-accent" />
             {t('نبذة عني', 'About Me')}
           </div>
-          
+
           <h1 className="mb-3 text-4xl font-extrabold md:text-5xl lg:text-6xl">
             <span className="gradient-text">{t('طارق العمري', 'Tareq Al-Omari')}</span>
           </h1>
-          
+
           <p className="mb-6 max-w-2xl text-lg font-medium text-text-muted md:text-xl">
             {locale === 'ar'
               ? (settings.about_text_ar || 'مهندس برمجيات | هندسة النظم')
               : (settings.about_text_en || 'Software Engineer | Systems Architecture')}
           </p>
-          
+
           <div className="flex flex-wrap justify-center gap-3">
             <a href="https://www.ibbuniv.edu.ye" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
               <GraduationCap size={16} className="text-primary" />
