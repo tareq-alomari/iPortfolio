@@ -44,6 +44,14 @@ const profColor: Record<number, string> = {
 
 const timeline = [
   {
+    year: '2022 - 2026',
+    titleAr: 'بكالوريوس علوم حاسوب — جامعة إب',
+    titleEn: 'Bachelor of Computer Science — University of Ibb',
+    descAr: 'دراسة هندسة البرمجيات، هياكل البيانات، الخوارزميات، وتصميم النظم.',
+    descEn: 'Studying Software Engineering, Data Structures, Algorithms, and System Design.',
+    icon: GraduationCap,
+  },
+  {
     year: '2023 - 2026',
     titleAr: 'مطور واجهات خلفية — فريق DemoSoft',
     titleEn: 'Backend Developer — DemoSoft Team',

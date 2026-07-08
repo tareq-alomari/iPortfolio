@@ -19,8 +19,8 @@ module.exports = async function seed() {
     ('email', '"tareq.software.developer@gmail.com"'),
     ('phone', '"+967772420264"'),
     ('location', '"Yemen - Ibb City"'),
-    ('about_text_ar', '"\\u0645\\u0647\\u0646\\u062f\\u0633 \\u0628\\u0631\\u0645\\u062c\\u064a\\u0627\\u062a \\u0645\\u062a\\u062e\\u0635\\u0635 \\u0641\\u064a \\u062a\\u0637\\u0648\\u064a\\u0631 \\u0627\\u0644\\u0648\\u0627\\u062c\\u0647\\u0627\\u062a \\u0627\\u0644\\u062e\\u0644\\u0641\\u064a\\u0629 \\u0648\\u0627\\u0644\\u0623\\u0646\\u0638\\u0645\\u0629\\u060c \\u0645\\u0624\\u0633\\u0633 \\u0645\\u062c\\u062a\\u0645\\u0639 \\u0641\\u0643\\u0631 \\u0628\\u0631\\u0645\\u062c\\u064a\\u060c \\u0648\\u0639\\u0636\\u0648 \\u0641\\u0631\\u064a\\u0642 DemoSoft. \\u0623\\u0633\\u0639\\u0649 \\u0644\\u062a\\u0637\\u0648\\u064a\\u0631 \\u062d\\u0644\\u0648\\u0644 \\u062a\\u0642\\u0646\\u064a\\u0629 \\u0642\\u0627\\u0628\\u0644\\u0629 \\u0644\\u0644\\u062a\\u0648\\u0633\\u0639 \\u0648\\u0639\\u0627\\u0644\\u064a\\u0629 \\u0627\\u0644\\u062c\\u0648\\u062f\\u0629"'),
-    ('about_text_en', '"Backend software engineer, founder of Feker Programming Community, and DemoSoft team member. Passionate about building scalable, high-quality technical solutions with clean code and system integration with AI."')
+    ('about_text_ar', '"مهندس برمجيات واجهات خلفية (Backend) متخصص في بناء تطبيقات الويب القابلة للتوسع، واجهات برمجة التطبيقات RESTful، هندسة البرمجيات، تحليل الأنظمة، ودمج الذكاء الاصطناعي باستخدام .NET و Django و Node.js و PostgreSQL و MongoDB و Docker و Azure و AWS."'),
+    ('about_text_en', '"Backend Software Engineer specializing in scalable web applications, RESTful APIs, software architecture, system analysis, and AI integration using .NET, Django, Node.js, PostgreSQL, MongoDB, Docker, Azure and AWS."')
   ON CONFLICT (key) DO NOTHING`);
 
   // === SKILLS (updated from CV) ===
