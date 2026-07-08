@@ -67,6 +67,7 @@ export function ImageUploader({ value, onChange, label }: ImageUploaderProps) {
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
       {value && (
         <div className="mt-2 overflow-hidden rounded-lg border border-border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={value} alt="preview" className="max-h-32 w-full object-cover"
             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
         </div>

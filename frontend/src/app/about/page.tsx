@@ -418,7 +418,7 @@ export default function AboutPage() {
                 <div className="absolute inset-x-0 top-0 h-1 rounded-t-xl bg-gradient-to-r from-primary via-secondary to-accent opacity-0 transition-opacity group-hover:opacity-100" />
                 {p.cover_image && (
                   <div className="-mx-5 -mt-5 mb-3 overflow-hidden rounded-t-xl">
-                    <img src={p.cover_image} alt="" className="h-36 w-full object-cover" />
+                    <Image src={p.cover_image} alt={p.title_en} width={600} height={144} className="h-36 w-full object-cover" />
                   </div>
                 )}
                 <div className="mb-2">

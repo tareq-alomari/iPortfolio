@@ -209,7 +209,7 @@ export default function Home() {
           {[...skillList, ...skillList, ...skillList].map((s, i) => (
             <div key={`${s.id}-${i}`} className="flex-shrink-0 flex items-center gap-3 rounded-full border border-border bg-surface-alt/40 px-6 py-3 backdrop-blur-md transition-all hover:bg-surface hover:shadow-lg hover:scale-105 cursor-default group">
               {s.icon ? (
-                <img src={s.icon} alt={s.name} className="h-6 w-6 object-contain filter grayscale transition-all group-hover:grayscale-0" />
+                <Image src={s.icon} alt={s.name} width={24} height={24} className="h-6 w-6 object-contain filter grayscale transition-all group-hover:grayscale-0" />
               ) : (
                 <Code2 size={18} className="text-text-muted group-hover:text-primary transition-colors" />
               )}

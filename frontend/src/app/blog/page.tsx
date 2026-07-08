@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useLocale } from '@/context/LocaleContext'
 import { blog as api, categories as catApi } from '@/lib/api'
 import type { BlogPost, Category } from '@/lib/types'
@@ -108,7 +109,7 @@ export default function BlogPage() {
               {/* Image Section */}
               <div className="relative h-48 w-full sm:w-64 shrink-0 overflow-hidden bg-surface-alt">
                 {p.cover_image ? (
-                  <img src={p.cover_image} alt={p.title_en} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <Image src={p.cover_image} alt={p.title_en} width={600} height={192} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-white dark:bg-surface-alt transition-transform duration-700 group-hover:scale-110">
                     <BookOpen size={40} className="text-primary/20" />
