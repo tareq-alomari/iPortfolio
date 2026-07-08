@@ -18,7 +18,7 @@ exports.login = async (req, res, next) => {
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
+      process.env.JWT_SECRET || 'tareq_portfolio_default_jwt_secret_key_2026',
       { expiresIn: '7d' }
     );
 
