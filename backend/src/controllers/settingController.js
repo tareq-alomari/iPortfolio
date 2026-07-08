@@ -15,7 +15,7 @@ exports.update = async (req, res, next) => {
   try {
     const { key, value } = req.body;
     await db.query(
-      'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2',
+      'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
       [key, JSON.stringify(value)]
     );
     res.json({ key, value });

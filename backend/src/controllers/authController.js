@@ -55,7 +55,7 @@ exports.updatePassword = async (req, res, next) => {
     }
 
     const hash = await bcrypt.hash(newPassword, 10);
-    await db.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [hash, req.user.id]);
+    await db.query('UPDATE users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [hash, req.user.id]);
 
     res.json({ message: 'Password updated' });
   } catch (err) {

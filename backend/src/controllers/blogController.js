@@ -9,7 +9,7 @@ exports.getAll = async (req, res, next) => {
     const params = [];
     
     if (published === 'true') {
-      where += ' AND published = true';
+      where += ' AND published = 1';
     }
     
     if (category) {
@@ -23,7 +23,7 @@ exports.getAll = async (req, res, next) => {
     params.push(parseInt(limit));
     params.push(offset);
     const dataResult = await db.query(
-      `SELECT id, title_en, title_ar, slug, excerpt_en, excerpt_ar, cover_image, tags, category, published, published_at, created_at, updated_at FROM blog_posts ${where} ORDER BY published_at DESC NULLS LAST, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      `SELECT id, title_en, title_ar, slug, excerpt_en, excerpt_ar, cover_image, tags, category, published, published_at, created_at, updated_at FROM blog_posts ${where} ORDER BY published_at IS NULL, published_at DESC, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params
     );
 
@@ -39,7 +39,7 @@ exports.getAll = async (req, res, next) => {
 exports.getBySlug = async (req, res, next) => {
   try {
     const result = await db.query(
-      'SELECT * FROM blog_posts WHERE slug = $1 AND (published = true OR $2 = true)',
+      'SELECT * FROM blog_posts WHERE slug = $1 AND (published = 1 OR $2 = 1)',
       [req.params.slug, req.query.admin === 'true']
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Post not found' });

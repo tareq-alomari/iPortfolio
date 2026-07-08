@@ -10,7 +10,7 @@ exports.getAll = async (req, res, next) => {
 
     if (category) { params.push(category); sql += ` AND category = $${params.length}`; }
     if (status) { params.push(status); sql += ` AND status = $${params.length}`; }
-    if (featured === 'true') { sql += ' AND featured = true'; }
+    if (featured === 'true') { sql += ' AND featured = 1'; }
 
     const countResult = await db.query(`SELECT COUNT(*) AS count ${sql}`, params);
     const total = parseInt(countResult.rows[0].count);

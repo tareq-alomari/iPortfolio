@@ -39,7 +39,7 @@ exports.create = async (req, res, next) => {
 
 exports.markAsRead = async (req, res, next) => {
   try {
-    await db.query('UPDATE messages SET is_read = true WHERE id = $1', [req.params.id]);
+    await db.query('UPDATE messages SET is_read = 1 WHERE id = $1', [req.params.id]);
     res.json({ message: 'Marked as read' });
   } catch (err) {
     next(err);
