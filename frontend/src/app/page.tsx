@@ -461,8 +461,12 @@ export default function Home() {
               },
             ].map((item, i) => (
               <div key={i} className="relative flex gap-4 md:gap-6">
-                <div className="relative z-10 flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary md:h-[62px] md:w-[62px]">
-                  <span className="text-xs font-bold md:text-sm">{item.year}</span>
+                <div className="relative z-10 flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-full bg-primary-50 text-primary ring-4 ring-background md:h-[62px] md:w-[62px]">
+                  <span className="text-[10px] font-bold leading-tight text-center md:text-sm">
+                    {item.year.split(' - ').map((y, idx) => (
+                      <span key={idx} className="block">{y}</span>
+                    ))}
+                  </span>
                 </div>
                 <div className="rounded-xl border border-border bg-white p-4 transition-all hover:border-primary/50 hover:shadow-md md:p-5 flex-1">
                   <h3 className="font-semibold">{t(item.titleAr, item.titleEn)}</h3>

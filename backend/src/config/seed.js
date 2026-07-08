@@ -103,6 +103,28 @@ module.exports = async function seed() {
   }
 
   // === BLOG POSTS ===
+  const dummyEn = `## Overview
+In the rapidly evolving world of software engineering, understanding the core concepts and best practices is essential. This article dives deep into the architecture, implementation, and optimization techniques that every professional developer should master.
+
+### Key Concepts
+1. **Clean Architecture**: Decoupling your business logic from external frameworks to ensure your codebase is highly maintainable and testable.
+2. **Performance Optimization**: Utilizing advanced caching mechanisms, database indexing, and asynchronous processing to reduce latency and handle high throughput.
+3. **Security First**: Implementing strict authentication, rate limiting, and data validation to safeguard your system against modern vulnerabilities.
+
+### Conclusion
+By adopting these enterprise-level standards, teams can deploy robust systems that scale seamlessly. Keep experimenting, measure your performance metrics, and always strive for code excellence.`;
+
+  const dummyAr = `## نظرة عامة
+في عالم هندسة البرمجيات سريع التطور، يعد فهم المفاهيم الأساسية وأفضل الممارسات أمراً بالغ الأهمية. يتعمق هذا المقال في تفاصيل البنية الهندسية، وآليات التنفيذ، وتقنيات تحسين الأداء التي يجب على كل مطور محترف إتقانها.
+
+### المفاهيم الأساسية
+1. **البنية النظيفة (Clean Architecture)**: فصل المنطق البرمجي الأساسي عن أطر العمل الخارجية لضمان سهولة الصيانة وقابلية الاختبار.
+2. **تحسين الأداء**: استخدام آليات التخزين المؤقت (Caching) المتقدمة، وفهرسة قواعد البيانات، والمعالجة غير المتزامنة لتقليل التأخير الزمني وتحمل الضغط العالي.
+3. **الأمان أولاً**: تطبيق أنظمة مصادقة صارمة، وتقييد معدل الطلبات (Rate Limiting)، والتحقق من صحة البيانات لحماية نظامك من الثغرات الحديثة.
+
+### الخلاصة
+من خلال تبني هذه المعايير المؤسسية، يمكن للفرق البرمجية نشر أنظمة قوية تتوسع بسلاسة. استمر في التجربة، وقم بقياس مقاييس الأداء الخاصة بك، واسعَ دائماً للتميز البرمجي.`;
+
   const blogPosts = [
     { title_en: 'Building Scalable REST APIs with Node.js and Express', title_ar: 'بناء REST APIs قابلة للتوسع باستخدام Node.js و Express', slug: 'scalable-rest-apis-nodejs', excerpt_en: 'A comprehensive guide to building production-ready REST APIs with middleware, validation, error handling, and security best practices.', excerpt_ar: 'دليل شامل لبناء REST APIs جاهزة للإنتاج مع middleware والتحقق ومعالجة الأخطاء وأفضل ممارسات الأمان.', tags: ['backend', 'Node.js', 'API'], published: true },
     { title_en: 'Introduction to PostgreSQL for Backend Developers', title_ar: 'مقدمة في PostgreSQL لمطوري الواجهات الخلفية', slug: 'intro-postgresql-backend', excerpt_en: 'Learn PostgreSQL fundamentals: indexing, query optimization, migrations, and best practices for backend applications.', excerpt_ar: 'تعلم أساسيات PostgreSQL: الفهرسة، تحسين الاستعلامات، الترحيلات، وأفضل الممارسات لتطبيقات الباك اند.', tags: ['database', 'PostgreSQL', 'backend'], published: true },
@@ -110,13 +132,14 @@ module.exports = async function seed() {
     { title_en: 'AI in Backend Systems: Practical Integration Guide', title_ar: 'الذكاء الاصطناعي في الأنظمة الخلفية: دليل تكامل عملي', slug: 'ai-backend-integration', excerpt_en: 'How to integrate AI/ML models into your backend systems for intelligent features like recommendations and classification.', excerpt_ar: 'كيف تدمج نماذج الذكاء الاصطناعي في أنظمتك الخلفية لميزات ذكية مثل التوصيات والتصنيف.', tags: ['AI', 'ML', 'backend', 'Python'], published: true },
   ];
 
+  await db.query('DELETE FROM blog_posts');
   for (const post of blogPosts) {
     await db.query(
       `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (slug) DO NOTHING`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
-        post.excerpt_en, post.excerpt_ar,
+        dummyEn, dummyAr,
         JSON.stringify(post.tags),
         post.published,
         post.published ? new Date().toISOString() : null,
