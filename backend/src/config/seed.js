@@ -229,7 +229,23 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     );
   }
 
-  console.log('Seed completed — 1 admin, 30 skills, 19 projects, 4 blog posts');
+  // === TESTIMONIALS ===
+  const dummyTestimonials = [
+    { name: 'أحمد صالح', position: 'مدير مشروع تقني', content: 'عمل رائع جداً واحترافية عالية في التعامل والتسليم في الوقت المحدد. أنصح بشدة بالعمل معه في المشاريع المعقدة.', rating: 5, status: 'approved' },
+    { name: 'Sarah Jenkins', position: 'Product Manager', content: 'Tareq delivered exceptional backend architecture for our platform. The APIs are blazing fast and well documented.', rating: 5, status: 'approved' },
+    { name: 'محمد الخالدي', position: 'مؤسس شركة ناشئة', content: 'تجربة ممتازة! تم بناء النظام الخلفي بالكامل باحترافية عالية، مع اهتمام كبير بتفاصيل الأمان وقابلية التوسع.', rating: 4, status: 'approved' }
+  ];
+
+  await db.query('DELETE FROM testimonials');
+  for (const t of dummyTestimonials) {
+    await db.query(
+      `INSERT INTO testimonials (name, position, content, rating, status)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [t.name, t.position, t.content, t.rating, t.status]
+    );
+  }
+
+  console.log('Seed completed — 1 admin, 30 skills, 19 projects, 4 blog posts, 3 testimonials');
 };
 
 if (require.main === module) {
