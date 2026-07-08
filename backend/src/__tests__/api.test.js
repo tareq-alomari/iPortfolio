@@ -127,8 +127,9 @@ describe('GET /api/projects', () => {
 
 describe('GET /api/projects/:slug', () => {
   it('returns project by slug', async () => {
-    const mockProject = { id: 'p1', title_en: 'Test', slug: 'test', images: [] };
-    db.query.mockResolvedValue({ rows: [mockProject] });
+    const mockProject = { id: 'p1', title_en: 'Test', slug: 'test' };
+    db.query.mockResolvedValueOnce({ rows: [mockProject] });
+    db.query.mockResolvedValueOnce({ rows: [] });
 
     const res = await request(app).get('/api/projects/test');
     expect(res.status).toBe(200);
