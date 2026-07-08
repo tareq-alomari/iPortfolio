@@ -137,10 +137,19 @@ export default function AdminMessagesPage() {
                   </div>
                 </div>
               </div>
-              <button onClick={() => handleDelete(selected.id)}
-                className="shrink-0 rounded-lg p-2 text-text-muted transition-colors hover:bg-red-50 hover:text-red-500">
-                <Trash2 size={16} />
-              </button>
+              <div className="flex items-center gap-2">
+                <a 
+                  href={`mailto:${selected.email}?subject=Re: ${selected.subject || 'رسالة من الموقع'}`}
+                  className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm text-text transition-colors hover:border-primary hover:text-primary"
+                >
+                  <Mail size={14} />
+                  {t('رد عبر الإيميل', 'Reply')}
+                </a>
+                <button onClick={() => handleDelete(selected.id)}
+                  className="shrink-0 rounded-lg p-2 text-text-muted transition-colors hover:bg-red-50 hover:text-red-500">
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </div>
             {selected.subject && (
               <p className="mb-2 text-sm font-semibold">{selected.subject}</p>
