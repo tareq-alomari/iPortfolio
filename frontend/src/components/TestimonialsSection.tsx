@@ -19,6 +19,18 @@ export function TestimonialsSection() {
     }).catch(console.error)
   }, [])
 
+  const handleNext = () => setCurrentIndex((prev) => (prev + 1) % items.length)
+  const handlePrev = () => setCurrentIndex((prev) => (prev - 1 + items.length) % items.length)
+
+  // Auto-play slider
+  useEffect(() => {
+    if (items.length <= 1 || isModalOpen) return
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % items.length)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [items.length, isModalOpen])
+
   if (items.length === 0) return (
     <section className="mb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
        <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
@@ -37,16 +49,6 @@ export function TestimonialsSection() {
       <TestimonialModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </section>
   )
-
-  const handleNext = () => setCurrentIndex((prev) => (prev + 1) % items.length)
-  const handlePrev = () => setCurrentIndex((prev) => (prev - 1 + items.length) % items.length)
-
-  // Auto-play slider
-  useEffect(() => {
-    if (items.length <= 1 || isModalOpen) return
-    const timer = setInterval(handleNext, 5000)
-    return () => clearInterval(timer)
-  }, [items.length, isModalOpen])
 
   return (
     <section className="mb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
