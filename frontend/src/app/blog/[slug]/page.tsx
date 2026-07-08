@@ -7,6 +7,7 @@ import { useLocale } from '@/context/LocaleContext'
 import { blog as api } from '@/lib/api'
 import type { BlogPost } from '@/lib/types'
 import { ArrowLeft, Calendar, Tag, BookOpen, Clock, User } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
 
 export default function BlogPostPage() {
   const { locale, t } = useLocale()
@@ -90,10 +91,11 @@ export default function BlogPostPage() {
         </div>
       )}
 
-      <div 
-        className="prose max-w-none dark:prose-invert"
-        dangerouslySetInnerHTML={{ __html: locale === 'ar' ? (post.content_ar || '') : (post.content_en || '') }}
-      />
+      <div className="prose max-w-none dark:prose-invert">
+        <ReactMarkdown>
+          {locale === 'ar' ? (post.content_ar || '') : (post.content_en || '')}
+        </ReactMarkdown>
+      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
