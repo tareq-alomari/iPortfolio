@@ -74,7 +74,24 @@
 
 ---
 
-## 🚀 التشغيل السريع
+## 🌍 الروابط المباشرة (Production)
+
+| الخدمة | الرابط |
+|--------|--------|
+| **الموقع العام** | [https://tareq-frontend.onrender.com/](https://tareq-frontend.onrender.com/) |
+| **لوحة التحكم** | [https://tareq-frontend.onrender.com/admin](https://tareq-frontend.onrender.com/admin) |
+| **واجهة برمجية API** | [https://tareq-api.onrender.com/api](https://tareq-api.onrender.com/api) |
+| **فحص الصحة (Health)** | [https://tareq-api.onrender.com/api/health](https://tareq-api.onrender.com/api/health) |
+
+### 🔑 بيانات الدخول (الافتراضية للإنتاج والتجربة)
+| الحقل | القيمة |
+|-------|--------|
+| **البريد الإلكتروني** | `admin@tareqalomari.dev` |
+| **كلمة السر** | `admin123` |
+
+---
+
+## 🚀 التشغيل السريع (محلياً)
 
 ### المتطلبات
 - Node.js ≥ 20
