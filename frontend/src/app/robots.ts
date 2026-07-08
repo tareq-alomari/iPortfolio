@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin/', '/api/'],
       },
     ],
-    sitemap: 'https://tareqalomari.dev/sitemap.xml',
+    sitemap: 'https://tareq-frontend.onrender.com/sitemap.xml',
   }
 }

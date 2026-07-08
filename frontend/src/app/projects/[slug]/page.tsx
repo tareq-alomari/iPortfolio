@@ -196,7 +196,7 @@ export default function ProjectDetailPage() {
             "author": {
               "@type": "Person",
               "name": "Tareq Al-Omari",
-              "url": "https://tareqalomari.dev"
+              "url": "https://tareq-frontend.onrender.com"
             }
           })
         }}

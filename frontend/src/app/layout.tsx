@@ -10,14 +10,14 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://tareqalomari.dev'),
+  metadataBase: new URL('https://tareq-frontend.onrender.com'),
   title: {
     default: "طارق العمري - مهندس برمجيات | Tareq Al-Omari",
     template: "%s | طارق العمري",
   },
   description: "الموقع الشخصي لطارق العمري، مهندس برمجيات يمني متخصص في تطوير الأنظمة الخلفية (Backend) وتطبيقات الويب الحديثة. استعرض المشاريع، المدونة، والمهارات.",
   keywords: ["طارق العمري", "Tareq Al-Omari", "مهندس برمجيات", "backend developer", "مطور واجهات خلفية", "Yemen developer", "مبرمج يمني", "Python", "Node.js", ".NET", "PostgreSQL"],
-  authors: [{ name: "Tareq Al-Omari", url: "https://tareqalomari.dev" }],
+  authors: [{ name: "Tareq Al-Omari", url: "https://tareq-frontend.onrender.com" }],
   creator: "Tareq Al-Omari",
   publisher: "Tareq Al-Omari",
   openGraph: {
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "طارق العمري",
     title: "طارق العمري - مهندس برمجيات",
     description: "مهندس برمجيات متخصص في تطوير الأنظمة الخلفية وتطبيقات الويب الحديثة",
-    url: "https://tareqalomari.dev",
+    url: "https://tareq-frontend.onrender.com",
   },
   twitter: {
     card: "summary_large_image",
@@ -65,7 +65,7 @@ export default function RootLayout({
               familyName: "Al-Omari",
               jobTitle: "Backend Software Engineer",
               alumniOf: "University of Ibb",
-              url: "https://tareqalomari.dev",
+              url: "https://tareq-frontend.onrender.com",
               sameAs: [
                 "https://github.com/tareq-alomari",
                 "https://linkedin.com/in/tareq-alomari",

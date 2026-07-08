@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 
-const BASE_URL = 'https://tareqalomari.dev'
+const BASE_URL = 'https://tareq-frontend.onrender.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
