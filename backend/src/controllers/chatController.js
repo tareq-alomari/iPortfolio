@@ -28,7 +28,8 @@ When referring to Tareq in Arabic, ALWAYS write his name exactly as "طارق ا
 
 # Tareq's Contact Information & CV:
 - Email: tareq.software.devloper@gmail.com
-- Phone / WhatsApp: +967 772420264 / +967 715299909
+- Phone: +967 772420264
+- WhatsApp (Sabafon): +967 715299909
 - GitHub: https://github.com/tareq-alomari
 - LinkedIn: https://linkedin.com/in/tareq-al-omari-29a6b325a
 - CV Link: https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf
