@@ -93,6 +93,7 @@ module.exports = async function seed() {
     { title_en: 'AI Prompt Engineering CLI Tool', title_ar: 'أداة هندسة الأوامر (AI Prompt Engineering)', slug: 'prompt-engineering-cli', brief_en: 'Command-line tool to guide and optimize prompts for interacting with AI models.', brief_ar: 'أداة هندسة الأوامر لتوجيه وتحسين التخاطب مع نماذج الذكاء الاصطناعي.', tech: ['Python', 'CLI', 'LLMs'], year: 2024, category: 'ai', featured: true, order: 19 },
   ];
 
+  await db.query('DELETE FROM projects');
   for (const p of projects) {
     await db.query(
       `INSERT INTO projects (title_en, title_ar, slug, brief_en, brief_ar, role, tech_stack, year, category, featured, display_order, status)

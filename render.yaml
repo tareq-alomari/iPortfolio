@@ -12,7 +12,7 @@ services:
     runtime: node
     repo: https://github.com/tareq-alomari/iPortfolio
     rootDir: backend
-    buildCommand: npm ci && npm run migrate
+    buildCommand: npm ci && npm run migrate && npm run seed
     startCommand: node src/index.js
     healthCheckPath: /api/health
     envVars:
