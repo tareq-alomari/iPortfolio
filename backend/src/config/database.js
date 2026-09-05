@@ -2,9 +2,18 @@ const sqlite3 = require('sqlite3');
 const { open } = require('sqlite');
 const path = require('path');
 
+// Production with a Render Disk: set DB_PATH=/data/database.sqlite (see render.yaml).
+// Without it the DB lives on Render's ephemeral filesystem and is wiped on restart.
 let dbPromise = open({
-  filename: path.join(__dirname, '../../../database.sqlite'),
+  filename: process.env.DB_PATH || path.join(__dirname, '../../../database.sqlite'),
   driver: sqlite3.Database
+}).then(async (db) => {
+  // Concurrent writers (analytics hits + contact/chat/testimonial writes) would
+  // otherwise throw SQLITE_BUSY 500s under burst traffic.
+  await db.exec('PRAGMA journal_mode = WAL');
+  await db.exec('PRAGMA busy_timeout = 5000');
+  await db.exec('PRAGMA synchronous = NORMAL');
+  return db;
 });
 
 module.exports = {

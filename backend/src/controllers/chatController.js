@@ -75,7 +75,9 @@ Rules: at most one tag per reply; the tag must be the very last line; never expl
 exports.sendMessage = async (req, res, next) => {
   try {
     const { sessionId, message } = req.body;
-    if (!message) return next(new AppError('Message is required', 400));
+    const text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return next(new AppError('Message is required', 400));
+    if (text.length > 1000) return next(new AppError('Message must be at most 1000 characters', 400));
     
     if (!process.env.GROQ_API_KEY) {
       return next(new AppError('Groq API Key is not configured', 500));

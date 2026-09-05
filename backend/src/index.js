@@ -4,15 +4,27 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
-const path = require('path');
 const fs = require('fs');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const logger = require('./config/logger');
+const { uploadDir } = require('./config/paths');
 const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Render / any reverse proxy terminates TLS and forwards client IP via X-Forwarded-For.
+// Without this, express-rate-limit sees a single proxy IP for ALL visitors and the
+// global bucket (even a generous one) is exhausted globally -> 429 for everyone.
+app.set('trust proxy', 1);
+
+// Fail fast: running production auth without a signing secret would either
+// crash logins or (worse) accept forged tokens. Never boot half-secured.
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  logger.error('FATAL: JWT_SECRET is not set in production');
+  process.exit(1);
+}
 
 // Auto-run migrations in production
 if (process.env.NODE_ENV === 'production') {
@@ -42,10 +54,21 @@ app.use(cors({
   credentials: true
 }));
 
-// Global rate limiter
+// Global rate limiter — generous for public read-heavy portfolio traffic.
+// Homepage alone fires ~8 requests (projects, skills, settings, blog,
+// testimonials, footer settings, analytics). Strict per-route limiters below
+// still protect write endpoints (login 5/15m, contact 10/h, lead 10/h).
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Health checks (Render) and CORS preflights must never consume the budget.
+  skip: (req) =>
+    req.method === 'OPTIONS' ||
+    req.path === '/health' ||
+    req.originalUrl === '/api/health' ||
+    req.originalUrl?.startsWith('/api/health?'),
   message: { error: 'Too many requests, try again later' },
 });
 app.use('/api/', globalLimiter);
@@ -58,7 +81,7 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { str
 
 // Body parsing
 app.use(express.json({ limit: '1mb' }));
-app.use('/uploads', express.static(path.join(__dirname, '..', process.env.UPLOAD_DIR || 'uploads')));
+app.use('/uploads', express.static(uploadDir));
 
 // Swagger API docs
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {

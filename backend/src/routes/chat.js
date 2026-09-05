@@ -11,8 +11,15 @@ const leadLimiter = rateLimit({
   message: { error: 'Too many requests, please try again later' },
 });
 
+// AI replies cost money (Groq) per call — cap unauthenticated usage.
+const sendLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  message: { error: 'Too many chat messages, please try again later' },
+});
+
 // Public routes for widget
-router.post('/send', chatController.sendMessage);
+router.post('/send', sendLimiter, chatController.sendMessage);
 router.post('/lead', leadLimiter, chatController.submitLead);
 
 // Admin routes

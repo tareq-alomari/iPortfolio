@@ -21,7 +21,9 @@ module.exports = async function seed() {
     ('location', '"Yemen - Ibb City"'),
     ('about_text_ar', '"مهندس برمجيات متخصص في برمجة الواجهات الخلفية لتطبيقات الويب والأنظمة، يسعى لتطوير حلول تقنية قابلة للتوسع وعالية الجودة وفق أفضل ممارسات هندسة البرمجيات (تحليل وتصميم النظم، كتابة الكود النظيف)، مع دمج تقنيات الذكاء الاصطناعي في المشاريع التقنية."'),
     ('about_text_en', '"Software Engineer specialized in Backend development for web applications and systems, striving to develop scalable and high-quality technical solutions according to best software engineering practices (system analysis and design, writing clean code), with the integration of AI technologies into technical projects."')
-  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;`);
+  ON CONFLICT (key) DO NOTHING;`);
+  // NOTE: DO NOTHING (not DO UPDATE) — this seed runs on every production boot,
+  // so overwriting here would silently revert admin edits after each restart.
 
   // === SKILLS (updated from CV) ===
   const skills = [
@@ -95,7 +97,8 @@ module.exports = async function seed() {
 
   // Seed covers are static assets bundled with the frontend (public/),
   // so store portable relative paths — never host-bound absolute URLs.
-  await db.query('DELETE FROM projects');
+  // NOTE: no DELETE — seed must be idempotent (runs on every production boot).
+  // Per-slug check below inserts only missing items, never touches admin content.
   for (const p of projects) {
     const coverImage = `/images/projects/${p.slug}.png`;
     const result = await db.query(
@@ -123,12 +126,18 @@ module.exports = async function seed() {
     { name_en: 'other', name_ar: 'أخرى', type: 'blog' },
   ];
 
-  await db.query('DELETE FROM categories');
+  // NOTE: no DELETE — idempotent per-item insert (categories has no UNIQUE key).
   for (const c of categories) {
-    await db.query(
-      `INSERT INTO categories (name_en, name_ar, type) VALUES ($1, $2, $3)`,
-      [c.name_en, c.name_ar, c.type]
+    const exists = await db.query(
+      `SELECT COUNT(*) AS cnt FROM categories WHERE name_en = $1 AND type = $2`,
+      [c.name_en, c.type]
     );
+    if (Number(exists.rows[0].cnt) === 0) {
+      await db.query(
+        `INSERT INTO categories (name_en, name_ar, type) VALUES ($1, $2, $3)`,
+        [c.name_en, c.name_ar, c.type]
+      );
+    }
   }
 
   // === BLOG POSTS ===
@@ -243,20 +252,26 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     },
   ];
 
-  await db.query('DELETE FROM blog_posts');
+  // NOTE: no DELETE — idempotent per-slug insert, never touches admin posts.
   for (const post of blogPosts) {
-    await db.query(
-      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [
-        post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
-        post.content_en, post.content_ar,
-        `/images/blog/${post.slug}.svg`,
-        JSON.stringify(post.tags),
-        post.published,
-        post.published ? new Date().toISOString() : null,
-      ]
+    const exists = await db.query(
+      `SELECT COUNT(*) AS cnt FROM blog_posts WHERE slug = $1`,
+      [post.slug]
     );
+    if (Number(exists.rows[0].cnt) === 0) {
+      await db.query(
+        `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [
+          post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
+          post.content_en, post.content_ar,
+          `/images/blog/${post.slug}.svg`,
+          JSON.stringify(post.tags),
+          post.published,
+          post.published ? new Date().toISOString() : null,
+        ]
+      );
+    }
   }
 
   // === TESTIMONIALS ===
@@ -266,13 +281,17 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     { name: 'محمد الخالدي', position: 'مؤسس شركة ناشئة', content: 'تجربة ممتازة! تم بناء النظام الخلفي بالكامل باحترافية عالية، مع اهتمام كبير بتفاصيل الأمان وقابلية التوسع.', rating: 4, status: 'approved' }
   ];
 
-  await db.query('DELETE FROM testimonials');
-  for (const t of dummyTestimonials) {
-    await db.query(
-      `INSERT INTO testimonials (name, position, content, rating, status)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [t.name, t.position, t.content, t.rating, t.status]
-    );
+  // NOTE: no DELETE — dummy testimonials seed only a fresh, empty table.
+  // Otherwise every reboot would duplicate them and bury real user reviews.
+  const tCount = await db.query(`SELECT COUNT(*) AS cnt FROM testimonials`);
+  if (Number(tCount.rows[0].cnt) === 0) {
+    for (const t of dummyTestimonials) {
+      await db.query(
+        `INSERT INTO testimonials (name, position, content, rating, status)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [t.name, t.position, t.content, t.rating, t.status]
+      );
+    }
   }
 
   console.log('Seed completed — 1 admin, 30 skills, 19 projects, 4 blog posts, 3 testimonials');

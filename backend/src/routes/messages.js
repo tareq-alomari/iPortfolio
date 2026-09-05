@@ -13,12 +13,12 @@ const contactLimiter = rateLimit({
   message: { error: 'Too many messages sent, please try again later' },
 });
 
-// Public
+// Public — limits mirror the frontend form (contact/page.tsx) so UI and API agree.
 router.post('/', contactLimiter, [
-  body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
-  body('subject').optional().trim(),
-  body('message').trim().isLength({ min: 10 }).withMessage('Message must be at least 10 characters'),
+  body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2-100 characters'),
+  body('email').isEmail().normalizeEmail().isLength({ max: 254 }).withMessage('Valid email is required'),
+  body('subject').optional().trim().isLength({ max: 200 }).withMessage('Subject must be at most 200 characters'),
+  body('message').trim().isLength({ min: 10, max: 2000 }).withMessage('Message must be 10-2000 characters'),
   validate,
 ], asyncHandler(ctrl.create));
 
