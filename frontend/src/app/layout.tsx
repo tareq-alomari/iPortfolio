@@ -94,7 +94,8 @@ export default function RootLayout({
                 "https://linkedin.com/in/tareq-al-omari-29a6b325a/",
               ],
               knowsAbout: ["Backend Development", "Python", "Node.js", ".NET", "PostgreSQL", "Docker", "REST APIs"],
-            }),
+            // Escape < so a title containing </script> can't break out (self-XSS hardening).
+            }).replace(/</g, '\\u003c'),
           }}
         />
       </head>

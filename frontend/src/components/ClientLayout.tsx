@@ -7,8 +7,11 @@ import { Footer } from '@/components/Footer'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useEffect, useState, type ReactNode } from 'react'
 
-import ChatWidget from '@/components/ChatWidget'
+import dynamic from 'next/dynamic'
 import { InstallPrompt } from '@/components/InstallPrompt'
+
+// Chat is render-blocking weight most visitors never open: load client-side only.
+const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false })
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { analytics } from '@/lib/api'
 

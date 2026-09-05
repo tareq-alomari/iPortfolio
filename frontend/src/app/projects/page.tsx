@@ -276,7 +276,7 @@ function ProjectsContent() {
                 </div>
               </Link>
               {(p.github_url || p.live_url) && (
-                <span className="absolute end-3 top-3 z-10 flex gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 motion-reduce:transition-none">
+                <span className="absolute end-3 top-3 z-10 flex gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 motion-reduce:transition-none max-lg:opacity-100">
                   {p.github_url && (
                     <a
                       href={p.github_url}

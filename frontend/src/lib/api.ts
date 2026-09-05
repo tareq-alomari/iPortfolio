@@ -230,12 +230,14 @@ export const auth = {
 }
 
 // Projects
+// authHeaders() is a no-op for visitors but identifies admins to the backend,
+// which gates draft visibility (published-only for anonymous).
 export const projects = {
   list: (params?: Record<string, string>) => {
     const qs = params ? '?' + new URLSearchParams(params).toString() : ''
-    return req<PaginatedResponse<Project>>(`/projects${qs}`)
+    return req<PaginatedResponse<Project>>(`/projects${qs}`, { headers: authHeaders() })
   },
-  get: (slug: string) => req<Project>(`/projects/${enc(slug)}`),
+  get: (slug: string) => req<Project>(`/projects/${enc(slug)}`, { headers: authHeaders() }),
   create: (data: Partial<Project>) =>
     req<Project>('/projects', {
       method: 'POST',
@@ -261,14 +263,14 @@ export const projects = {
     }),
 }
 
-// Blog
+// Blog (same draft-gating contract as projects; ?admin=true is legacy).
 export const blog = {
   list: (params?: Record<string, string>) => {
     const qs = params ? '?' + new URLSearchParams(params).toString() : ''
-    return req<PaginatedResponse<BlogPost>>(`/blog${qs}`)
+    return req<PaginatedResponse<BlogPost>>(`/blog${qs}`, { headers: authHeaders() })
   },
   get: (slug: string, admin?: boolean) =>
-    req<BlogPost>(`/blog/${enc(slug)}${admin ? '?admin=true' : ''}`),
+    req<BlogPost>(`/blog/${enc(slug)}${admin ? '?admin=true' : ''}`, { headers: authHeaders() }),
   create: (data: Partial<BlogPost>) =>
     req<BlogPost>('/blog', {
       method: 'POST',

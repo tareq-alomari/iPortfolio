@@ -78,7 +78,7 @@ export function ConfirmModal({ open, title, description, confirmLabel, cancelLab
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-desc"
-        className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-scale-in motion-reduce:animate-none"
+        className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-scale-in motion-reduce:animate-none"
       >
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500" aria-hidden="true">
           <TriangleAlert size={24} />

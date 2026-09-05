@@ -76,13 +76,26 @@ export default function ChatWidget() {
       .catch(() => {})
   }, [isOpen])
 
-  // Focus input on open, return focus to FAB on close, Escape closes
+  // Focus input on open, trap Tab inside the dialog, return focus to FAB on close.
   const wasOpen = useRef(false)
   useEffect(() => {
     if (isOpen) {
       wasOpen.current = true
       inputRef.current?.focus()
-      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false) }
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') { setIsOpen(false); return }
+        if (e.key !== 'Tab') return
+        const root = document.getElementById('chat-dialog')
+        if (!root) return
+        const focusables = Array.from(
+          root.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null)
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
       document.addEventListener('keydown', onKey)
       return () => document.removeEventListener('keydown', onKey)
     } else if (wasOpen.current) {
@@ -165,7 +178,7 @@ export default function ChatWidget() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div role="dialog" aria-modal="true" aria-label={t('المساعد الذكي', 'AI Assistant')} className={`fixed bottom-6 ${locale === 'ar' ? 'left-6' : 'right-6'} z-50 flex h-[500px] max-h-[80vh] w-[350px] max-w-[calc(100vw-48px)] flex-col overflow-hidden rounded-2xl border border-border bg-surface dark:bg-surface-dim shadow-2xl animate-fade-in-up motion-reduce:animate-none`}>
+        <div id="chat-dialog" role="dialog" aria-modal="true" aria-label={t('المساعد الذكي', 'AI Assistant')} className={`fixed bottom-6 ${locale === 'ar' ? 'left-6' : 'right-6'} z-50 flex h-[500px] max-h-[80vh] w-[350px] max-w-[calc(100vw-48px)] flex-col overflow-hidden rounded-2xl border border-border bg-surface dark:bg-surface-dim shadow-2xl animate-fade-in-up motion-reduce:animate-none`}>
           {/* Header */}
           <div className="flex items-center justify-between bg-primary p-4 text-white">
             <div className="flex items-center gap-3">
@@ -279,7 +292,7 @@ export default function ChatWidget() {
                 type="submit"
                 disabled={!input.trim() || loading}
                 aria-label={t('إرسال', 'Send')}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:opacity-50 disabled:hover:scale-100 motion-reduce:transition-none"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:opacity-50 disabled:hover:scale-100 motion-reduce:transition-none"
               >
                 <Send size={18} aria-hidden="true" className={locale === 'ar' ? 'rotate-180' : ''} />
               </button>

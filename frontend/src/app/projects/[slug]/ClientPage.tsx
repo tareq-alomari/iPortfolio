@@ -259,7 +259,8 @@ export default function ProjectDetailPage() {
               "name": "Tareq Al-Omari",
               "url": process.env.NEXT_PUBLIC_SITE_URL || "https://tareq-frontend.onrender.com"
             }
-          })
+            // Escape < so a title containing </script> can't break out (self-XSS hardening).
+          }).replace(/</g, '\\u003c')
         }}
       />
     </div>

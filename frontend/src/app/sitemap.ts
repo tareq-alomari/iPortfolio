@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next'
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com'
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com').replace(/\/$/, '')
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
 
 export const revalidate = 3600
@@ -14,9 +14,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/contact', priority: 0.6, changeFreq: 'monthly' as const },
   ]
 
+  // No lastModified on statics: `new Date()` here marks every URL "changed now"
+  // on each request and forces wasteful recrawls.
   const routes: MetadataRoute.Sitemap = staticRoutes.map((r) => ({
     url: `${BASE_URL}${r.path}`,
-    lastModified: new Date(),
     changeFrequency: r.changeFreq,
     priority: r.priority,
   }))

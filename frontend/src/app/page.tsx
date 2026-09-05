@@ -56,7 +56,7 @@ export default function Home() {
       skillsApi.list(),
       settingsApi.get(),
       blogApi.list({ published: 'true', limit: '3' }),
-      projectsApi.list({ limit: '1' }),
+      projectsApi.list({ countOnly: '1' }),
     ]).then((results) => {
       const [p, s, st, b, all] = results
       if (p.status === 'fulfilled') setFeatured(Array.isArray(p.value?.data) ? p.value.data : [])
@@ -444,7 +444,7 @@ export default function Home() {
                 <div className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true" />
                 <div className="relative h-40 w-full overflow-hidden bg-surface-alt">
                   {cover ? (
-                    <Image unoptimized src={cover} alt={locale === 'ar' ? p.title_ar : p.title_en} width={600} height={160} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                    <Image src={cover} alt={locale === 'ar' ? p.title_ar : p.title_en} width={600} height={160} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary-dark via-primary to-secondary" aria-hidden="true">
                       <Sparkles size={28} className="text-white/70" />
@@ -515,7 +515,7 @@ export default function Home() {
                     className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-all hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none">
                     <div className="relative h-40 w-full overflow-hidden bg-surface-alt">
                       {cover ? (
-                        <Image unoptimized src={cover} alt={locale === 'ar' ? p.title_ar : p.title_en} width={600} height={160} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                        <Image src={cover} alt={locale === 'ar' ? p.title_ar : p.title_en} width={600} height={160} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
                           <BookOpen size={32} className="text-primary/20" />

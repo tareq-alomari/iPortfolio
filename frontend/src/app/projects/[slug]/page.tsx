@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import ClientPage from './ClientPage'
 import { absoluteSiteUrl } from '@/lib/api'
 
@@ -15,7 +16,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     // Timeout: a cold backend (30-60s) must not stall crawler TTFB.
     const res = await fetch(`${API_URL}/projects/${encodeURIComponent(params.slug)}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) })
-    if (!res.ok) return { title: 'مستند غير موجود | Not Found' }
+    // True 404 (not a soft-404): crawlers must not index bad slugs with HTTP 200.
+    if (!res.ok) notFound()
 
     const project = await res.json()
     // absoluteSiteUrl resolves to the host that actually serves the file

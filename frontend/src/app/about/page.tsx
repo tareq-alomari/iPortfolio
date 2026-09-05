@@ -610,7 +610,8 @@ export default function AboutPage() {
                   "text": locale === 'ar' ? f.aAr : f.aEn
                 }
               }))
-            })
+            // Escape < so a title containing </script> can't break out (self-XSS hardening).
+            }).replace(/</g, '\\u003c')
           }}
         />
       </section>

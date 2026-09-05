@@ -253,7 +253,7 @@ export default function AdminSettingsPage() {
                 <label htmlFor="pw-new" className="mb-1 block text-sm font-medium">{t('كلمة المرور الجديدة', 'New Password')}</label>
                 <div className="relative">
                   <input id="pw-new" required autoComplete="new-password" type={showNew ? 'text' : 'password'} value={pwNew}
-                    onChange={(e) => setPwNew(e.target.value)} minLength={6}
+                    onChange={(e) => setPwNew(e.target.value)} minLength={10}
                     className="w-full rounded-lg border border-border px-3 py-2 pe-10 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
                   <button type="button" onClick={() => setShowNew(!showNew)}
                     aria-label={showNew ? t('إخفاء كلمة المرور', 'Hide password') : t('إظهار كلمة المرور', 'Show password')}
@@ -266,7 +266,7 @@ export default function AdminSettingsPage() {
                 <label htmlFor="pw-confirm" className="mb-1 block text-sm font-medium">{t('تأكيد كلمة المرور', 'Confirm Password')}</label>
                 <div className="relative">
                   <input id="pw-confirm" required autoComplete="new-password" type={showConfirm ? 'text' : 'password'} value={pwConfirm}
-                    onChange={(e) => setPwConfirm(e.target.value)} minLength={6}
+                    onChange={(e) => setPwConfirm(e.target.value)} minLength={10}
                     className="w-full rounded-lg border border-border px-3 py-2 pe-10 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
                   <button type="button" onClick={() => setShowConfirm(!showConfirm)}
                     aria-label={showConfirm ? t('إخفاء كلمة المرور', 'Hide password') : t('إظهار كلمة المرور', 'Show password')}

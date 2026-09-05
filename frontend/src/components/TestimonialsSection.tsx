@@ -160,12 +160,11 @@ export function TestimonialsSection() {
           </div>
 
           {items.length > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-2" role="tablist" aria-label={t('اختيار التقييم', 'Choose testimonial')}>
+            <div className="mt-6 flex items-center justify-center gap-2" role="group" aria-label={t('اختيار التقييم', 'Choose testimonial')}>
               {items.map((item, i) => (
                 <button
                   key={item.id}
-                  role="tab"
-                  aria-selected={i === currentIndex}
+                  aria-current={i === currentIndex}
                   aria-label={t(`تقييم ${i + 1}: ${item.name}`, `Testimonial ${i + 1} by ${item.name}`)}
                   onClick={() => goTo(i)}
                   className={`h-2.5 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none ${i === currentIndex ? 'w-7 bg-primary' : 'w-2.5 bg-border hover:bg-text-dim'}`}
