@@ -34,7 +34,7 @@ export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
-      const raw = localStorage.getItem('chat_messages')
+      const raw = sessionStorage.getItem('chat_messages')
       if (!raw) return []
       const parsed = JSON.parse(raw)
       return Array.isArray(parsed) ? parsed.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-50) : []
@@ -43,7 +43,7 @@ export default function ChatWidget() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [sessionId, setSessionId] = useState<string | undefined>(() => {
-    try { return localStorage.getItem('chat_session_id') || undefined } catch { return undefined }
+    try { return sessionStorage.getItem('chat_session_id') || undefined } catch { return undefined }
   })
   const [failedMessage, setFailedMessage] = useState<string | null>(null)
   const [socials, setSocials] = useState<SocialLinks>(DEFAULT_SOCIALS)
@@ -61,9 +61,10 @@ export default function ChatWidget() {
     scrollToBottom()
   }, [messages, loading])
 
-  // Persist history across refreshes (last 50 messages).
+  // Tab-session only: history survives refreshes but vanishes when the tab
+  // closes (sessionStorage). Last 50 messages.
   useEffect(() => {
-    try { localStorage.setItem('chat_messages', JSON.stringify(messages.slice(-50))) } catch { /* private mode */ }
+    try { sessionStorage.setItem('chat_messages', JSON.stringify(messages.slice(-50))) } catch { /* private mode */ }
   }, [messages])
 
   // Load contact links once (for the socials action card).
@@ -106,7 +107,7 @@ export default function ChatWidget() {
 
   const persistSession = (id: string) => {
     setSessionId(id)
-    try { localStorage.setItem('chat_session_id', id) } catch { /* private mode */ }
+    try { sessionStorage.setItem('chat_session_id', id) } catch { /* private mode */ }
   }
 
   const sendMessage = async (text: string) => {
