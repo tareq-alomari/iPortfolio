@@ -32,7 +32,7 @@ When referring to Tareq in Arabic, ALWAYS write his name exactly as "طارق ا
 - WhatsApp (Sabafon): +967 715299909
 - GitHub: https://github.com/tareq-alomari
 - LinkedIn: https://linkedin.com/in/tareq-al-omari-29a6b325a
-- CV Link: https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf
+- CV Link: https://drive.google.com/file/d/1vqbm_ebNC12pmbCwORXLMN4N3r3NXlFz/view?usp=sharing
 
 # Tareq's Bio:
 ${bio.en || ''}
@@ -83,7 +83,7 @@ exports.sendMessage = async (req, res, next) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages,
-      model: 'llama-3.3-70b-versatile',
+      model: 'allam-2-7b',
       temperature: 0.7,
       max_tokens: 1024,
     });

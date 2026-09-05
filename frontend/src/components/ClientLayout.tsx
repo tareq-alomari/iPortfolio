@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import ChatWidget from '@/components/ChatWidget'
+import { ScrollProgress } from '@/components/motion/ScrollProgress'
 
 export function ClientLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
@@ -27,8 +28,12 @@ export function ClientLayout({ children }: { children: ReactNode }) {
 
   return (
     <ErrorBoundary locale={initialLocale}>
+      <noscript>
+        <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
+      </noscript>
       <LocaleProvider initialLocale={initialLocale}>
         {!isAdmin && <Navbar />}
+        {!isAdmin && <ScrollProgress />}
         <main id="main-content" className="flex-1">{children}</main>
         {!isAdmin && <Footer />}
         {!isAdmin && <ChatWidget />}

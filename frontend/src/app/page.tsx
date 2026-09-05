@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { AnimatedCounter } from '@/components/AnimatedCounter'
 import { TestimonialsSection } from '@/components/TestimonialsSection'
+import { Magnetic } from '@/components/motion/Magnetic'
 
 const catIcons: Record<string, LucideIcon> = {
   language: Braces, database: Database, devops: Terminal, ai: Cpu, tool: Code2,
@@ -148,13 +149,13 @@ export default function Home() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           {/* TEXT SIDE */}
-          <div className="order-2 text-center lg:order-1 lg:text-start animate-fade-in-up">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-50 px-4 py-1.5 text-xs font-medium text-primary-dark shadow-sm">
-              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-success" />
+          <div className="order-2 text-center lg:order-1 lg:text-start">
+            <div className="animate-rise-blur mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-50 px-4 py-1.5 text-xs font-medium text-primary-dark shadow-sm motion-reduce:animate-none" style={{ '--reveal-delay': '0ms' } as React.CSSProperties}>
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-success motion-reduce:animate-none" />
               {t('متاح للعمل', 'Available for work')}
             </div>
 
-            <h1 className="mb-4 text-4xl font-extrabold leading-tight md:text-5xl lg:text-7xl">
+            <h1 className="animate-rise-blur mb-4 text-4xl font-extrabold leading-tight md:text-5xl lg:text-7xl motion-reduce:animate-none" style={{ '--reveal-delay': '90ms' } as React.CSSProperties}>
               {locale === 'ar' ? (
                 <>مرحباً، أنا <br/><span className="gradient-text">طارق العمري</span></>
               ) : (
@@ -162,26 +163,30 @@ export default function Home() {
               )}
             </h1>
 
-            <p className="mb-6 min-h-[2.5rem] text-xl font-bold leading-snug text-transparent bg-clip-text bg-gradient-to-r from-text to-text-muted md:text-3xl" aria-live="off">
+            <p className="animate-rise-blur mb-6 min-h-[2.5rem] text-xl font-bold leading-snug text-transparent bg-clip-text bg-gradient-to-r from-text to-text-muted md:text-3xl motion-reduce:animate-none" style={{ '--reveal-delay': '180ms' } as React.CSSProperties} aria-live="off">
               {displayText}<span aria-hidden="true" className="inline-block w-[3px] h-[1em] bg-primary ms-1 -mb-1 animate-pulse motion-reduce:animate-none" />
             </p>
 
-            <p className="mb-8 max-w-full text-base leading-relaxed text-text-muted sm:max-w-lg md:text-lg mx-auto lg:mx-0">
+            <p className="animate-rise-blur mb-8 max-w-full text-base leading-relaxed text-text-muted sm:max-w-lg md:text-lg mx-auto lg:mx-0 motion-reduce:animate-none" style={{ '--reveal-delay': '260ms' } as React.CSSProperties}>
               {locale === 'ar'
                 ? (siteSettings.about_text_ar || 'أصمم وأبني أنظمة برمجية متينة وقابلة للتوسع. أركز على البنية النظيفة (Clean Architecture)، وتحسين الأداء، وحل المشكلات الهندسية المعقدة لتقديم حلول تقنية تتحمل أحمال العمل العالية.')
                 : (siteSettings.about_text_en || 'Architecting and building robust, scalable software systems. Focused on Clean Architecture, performance optimization, and solving complex engineering problems to deliver enterprise-grade solutions.')}
             </p>
 
-            <div className="mb-8 flex flex-wrap justify-center gap-4 lg:justify-start">
-              <Link href="/projects" className="gradient-bg rounded-xl px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0">
-                {t('تصفح المشاريع', 'Browse Projects')}
-              </Link>
-              <Link href="/contact" className="rounded-xl border-2 border-primary/20 bg-white/50 px-8 py-3.5 text-sm font-bold text-text backdrop-blur-sm transition-all hover:border-primary/50 hover:bg-surface hover:shadow-lg hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0">
-                {t('تواصل معي', 'Contact Me')}
-              </Link>
+            <div className="animate-rise-blur mb-8 flex flex-wrap justify-center gap-4 lg:justify-start motion-reduce:animate-none" style={{ '--reveal-delay': '340ms' } as React.CSSProperties}>
+              <Magnetic strength={14}>
+                <Link href="/projects" className="gradient-bg block rounded-xl px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0">
+                  {t('تصفح المشاريع', 'Browse Projects')}
+                </Link>
+              </Magnetic>
+              <Magnetic strength={14}>
+                <Link href="/contact" className="block rounded-xl border-2 border-primary/20 bg-white/50 px-8 py-3.5 text-sm font-bold text-text backdrop-blur-sm transition-all hover:border-primary/50 hover:bg-white hover:shadow-lg hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0">
+                  {t('تواصل معي', 'Contact Me')}
+                </Link>
+              </Magnetic>
             </div>
 
-            <div className="flex items-center justify-center gap-5 lg:justify-start">
+            <div className="animate-rise-blur flex items-center justify-center gap-5 lg:justify-start motion-reduce:animate-none" style={{ '--reveal-delay': '420ms' } as React.CSSProperties}>
               <a href={socials.github} target="_blank" rel="noopener noreferrer"
                 className="group relative rounded-full bg-surface p-3 shadow-sm transition-all hover:shadow-md hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none" aria-label={t('حساب GitHub', 'GitHub profile')}>
                 <div className="absolute inset-0 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-10" aria-hidden="true" />
@@ -205,10 +210,10 @@ export default function Home() {
           </div>
 
           {/* IMAGE SIDE */}
-          <div className="order-1 flex justify-center lg:order-2 animate-fade-in-up stagger-2">
-            <div className="relative">
+          <div className="animate-rise-blur order-1 flex justify-center lg:order-2 motion-reduce:animate-none" style={{ '--reveal-delay': '220ms' } as React.CSSProperties}>
+            <Magnetic strength={10} className="relative">
               {/* Decorative elements behind the image */}
-              <div className="absolute -inset-4 animate-float rounded-full bg-gradient-to-tr from-primary/30 to-secondary/30 blur-2xl" />
+              <div className="animate-drift absolute -inset-4 rounded-full bg-gradient-to-tr from-primary/30 to-secondary/30 blur-2xl motion-reduce:animate-none" aria-hidden="true" />
               <div className="absolute -bottom-6 -start-6 h-24 w-24 rounded-full bg-accent/20 blur-xl animate-float stagger-2 motion-reduce:animate-none" />
               <div className="absolute -end-8 -top-8 h-32 w-32 rounded-full bg-primary/20 blur-xl animate-float stagger-3 motion-reduce:animate-none" />
               
@@ -248,7 +253,7 @@ export default function Home() {
                   <p className="text-xs md:text-sm font-bold">36+ {t('مكتملة', 'Completed')}</p>
                 </div>
               </div>
-            </div>
+            </Magnetic>
           </div>
         </div>
       </section>
@@ -274,7 +279,7 @@ export default function Home() {
       </section>
 
       {/* ===== ENGINEERING PHILOSOPHY ===== */}
-      <section className="mb-20">
+      <section className="scroll-reveal mb-20">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-extrabold md:text-4xl">{t('فلسفتي الهندسية', 'Engineering Philosophy')}</h2>
           <p className="mt-4 text-text-muted max-w-2xl mx-auto">{t('لا أكتفي بكتابة الكود، بل أبني أنظمة متينة تعيش طويلاً وتتحمل التوسع.', 'I don\'t just write code, I build robust systems that live long and scale gracefully.')}</p>
@@ -314,7 +319,7 @@ export default function Home() {
       </section>
 
       {/* ===== STATS ===== */}
-      <section className="mb-14">
+      <section className="scroll-reveal mb-14">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
             { end: projectsTotal, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2, color: 'from-blue-500/20 to-cyan-500/5' },
@@ -340,7 +345,7 @@ export default function Home() {
       </section>
 
       {/* ===== QUICK BIO + CURRENT FOCUS ===== */}
-      <section className="mb-14 grid gap-5 lg:grid-cols-5">
+      <section className="scroll-reveal mb-14 grid gap-5 lg:grid-cols-5">
         <div className="group relative overflow-hidden rounded-3xl border border-border bg-surface p-8 shadow-sm transition-all hover:shadow-xl lg:col-span-3">
           <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-primary/5 blur-3xl transition-all group-hover:bg-primary/20" />
           <div className="mb-4 flex items-center gap-3">
@@ -397,7 +402,7 @@ export default function Home() {
       </section>
 
       {/* ===== FEATURED PROJECTS ===== */}
-      <section className="mb-14">
+      <section className="scroll-reveal mb-14">
         <div className="mb-6 flex items-end justify-between">
           <div>
             <h2 className="text-2xl font-bold sm:text-3xl">{t('مشاريع مميزة', 'Featured Projects')}</h2>
@@ -469,7 +474,7 @@ export default function Home() {
 
       {/* ===== LATEST ARTICLES ===== */}
       {(loading || latestPosts.length > 0) && (
-        <section className="mb-14">
+        <section className="scroll-reveal mb-14">
           <div className="mb-6 flex items-end justify-between">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">{t('أحدث المقالات', 'Latest Articles')}</h2>
@@ -530,7 +535,7 @@ export default function Home() {
       )}
 
       {/* ===== SKILLS (single display — categories) ===== */}
-      <section className="mb-14">
+      <section className="scroll-reveal mb-14">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold sm:text-3xl">{t('التقنيات', 'Technologies')}</h2>
@@ -606,7 +611,7 @@ export default function Home() {
       </section>
 
       {/* ===== EXPERIENCE TIMELINE ===== */}
-      <section className="mb-14">
+      <section className="scroll-reveal mb-14">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('المسيرة', 'Journey')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('محطات رئيسية', 'Key milestones')}</p>
@@ -679,7 +684,7 @@ export default function Home() {
       <TestimonialsSection />
 
       {/* ===== CTA ===== */}
-      <section className="relative overflow-hidden rounded-2xl">
+      <section className="scroll-reveal relative overflow-hidden rounded-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-secondary" />
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5 blur-2xl" />

@@ -67,8 +67,14 @@ export default function ChatWidget() {
       const res = await api.send(text, sessionId)
       persistSession(res.data.sessionId)
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.reply }])
-    } catch {
-      setFailedMessage(text)
+    } catch (err: any) {
+      // Backend without GROQ_API_KEY answers 500 "not configured": retrying is
+      // pointless, so explain and point to the contact form instead.
+      if (/not configured|api key/i.test(err?.message || '')) {
+        setMessages(prev => [...prev, { role: 'assistant', content: t('عذراً، خدمة المساعد غير مهيأة حالياً. يمكنك التواصل عبر نموذج الاتصال وسأرد عليك بنفسي.', 'Sorry, the assistant service is not configured right now. Please use the contact form and I will reply personally.') }])
+      } else {
+        setFailedMessage(text)
+      }
     } finally {
       setLoading(false)
     }

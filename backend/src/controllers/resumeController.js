@@ -1,6 +1,6 @@
 const db = require('../config/database');
 
-const DEFAULT_RESUME_URL = 'https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf';
+const DEFAULT_RESUME_URL = 'https://drive.google.com/file/d/1vqbm_ebNC12pmbCwORXLMN4N3r3NXlFz/view?usp=sharing';
 
 exports.getResume = async (req, res, next) => {
   try {

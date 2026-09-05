@@ -184,7 +184,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       {/* ===== HERO ===== */}
-      <section className="relative mb-16 overflow-hidden rounded-3xl bg-surface p-8 text-center md:p-16 border border-border shadow-sm">
+      <section className="scroll-reveal relative mb-16 overflow-hidden rounded-3xl bg-surface p-8 text-center md:p-16 border border-border shadow-sm">
         <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
 
         <div className="relative z-10 flex flex-col items-center">
@@ -228,7 +228,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== STATS ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             { end: 36, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2, color: 'from-blue-500/20 to-cyan-500/5' },
@@ -254,7 +254,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== DETAILED BIO ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="grid gap-8 md:grid-cols-5">
           <div className="md:col-span-3">
             <div className="rounded-xl border border-border bg-surface-alt p-6 md:p-8">
@@ -353,7 +353,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== SKILLS WITH PROFICIENCY BARS ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('المهارات التقنية', 'Technical Skills')}</h2>
           <p className="mt-1 text-text-muted">
@@ -404,7 +404,7 @@ export default function AboutPage() {
 
       {/* ===== FEATURED PROJECTS ===== */}
       {(loading || projects.length > 0) && (
-        <section className="mb-12">
+        <section className="scroll-reveal mb-12">
           <div className="mb-6 flex items-end justify-between">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">{t('المشاريع', 'Projects')}</h2>
@@ -458,7 +458,7 @@ export default function AboutPage() {
       )}
 
       {/* ===== EXPERIENCE TIMELINE ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الخبرات', 'Experience')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('المسيرة المهنية', 'Professional journey')}</p>
@@ -488,7 +488,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== EDUCATION ===== */}
-      <section id="education" className="mb-12 scroll-mt-20">
+      <section id="education" className="scroll-reveal mb-12 scroll-mt-20">
         <h2 className="mb-6 text-2xl font-bold sm:text-3xl">{t('التعليم', 'Education')}</h2>
         <div className="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50 hover:shadow-md md:p-8">
           <div className="flex gap-4">
@@ -509,7 +509,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== CERTIFICATIONS ===== */}
-      <section id="certifications" className="mb-12 scroll-mt-20">
+      <section id="certifications" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الشهادات', 'Certifications')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('دورات وشهادات مهنية', 'Courses & certifications')}</p>
@@ -533,7 +533,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== INTERESTS ===== */}
-      <section id="interests" className="mb-12 scroll-mt-20">
+      <section id="interests" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الاهتمامات', 'Interests')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('المجالات التي أشغف بها', 'Fields I am passionate about')}</p>
@@ -554,7 +554,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== FAQS (GEO OPTIMIZATION) ===== */}
-      <section id="faq" className="mb-12 scroll-mt-20">
+      <section id="faq" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الأسئلة الشائعة', 'Frequently Asked Questions')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('إجابات سريعة لمولدات الذكاء الاصطناعي والزوار', 'Quick answers for AI models and visitors')}</p>
@@ -616,7 +616,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== CTA ===== */}
-      <section className="relative overflow-hidden rounded-2xl">
+      <section className="scroll-reveal relative overflow-hidden rounded-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-secondary" />
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5 blur-2xl" />

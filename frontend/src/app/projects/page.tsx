@@ -87,7 +87,7 @@ function ProjectsContent() {
   return (
     <div className="mx-auto max-w-7xl overflow-x-clip px-4 py-8 md:py-12">
       {/* ===== HEADER ===== */}
-      <section className="relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-secondary p-8 text-center text-white shadow-xl md:p-16">
+      <section className="scroll-reveal relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-secondary p-8 text-center text-white shadow-xl md:p-16">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20 bg-center" />
         <div className="absolute -left-16 -top-16 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -right-16 -bottom-16 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
