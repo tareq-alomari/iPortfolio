@@ -19,7 +19,12 @@ function extractActions(reply) {
 
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
 
+// Bio/skills/projects change slowly: 60s cache cuts ~3 queries per chat message.
+let ragCache = { time: 0, prompt: '' };
+const RAG_TTL_MS = 60 * 1000;
+
 async function getRAGContext() {
+  if (ragCache.prompt && Date.now() - ragCache.time < RAG_TTL_MS) return ragCache.prompt;
   const [settings, skills, projects] = await Promise.all([
     db.query('SELECT value FROM settings WHERE key = $1', ['bio']),
     db.query('SELECT name, name_ar FROM skills LIMIT 50'),
@@ -30,7 +35,7 @@ async function getRAGContext() {
   const skillsList = skills.rows.map(s => `${s.name_ar} / ${s.name}`).join(', ');
   const projectsList = projects.rows.map(p => `- ${p.title_ar} (${p.title_en}): ${p.brief_ar}`).join('\n');
 
-  return `You are the intelligent virtual assistant for "طارق العمري" (Tareq Al-Omari), a Senior Backend Software Engineer.
+  const prompt = `You are the intelligent virtual assistant for "طارق العمري" (Tareq Al-Omari), a Senior Backend Software Engineer.
 You speak Arabic and English fluently and professionally. Always match the user's language.
 When referring to Tareq in Arabic, ALWAYS write his name exactly as "طارق العمري" (with الطاء), never "تارق".
 
@@ -70,6 +75,8 @@ When the visitor's intent is clear, end your reply with EXACTLY ONE action tag o
 - Asks for social media, contact links, WhatsApp, GitHub, or LinkedIn: [ACTION:socials]
 - Asks to see projects or portfolio work: [ACTION:projects]
 Rules: at most one tag per reply; the tag must be the very last line; never explain or mention tags; when unsure, omit the tag entirely.`;
+  ragCache = { time: Date.now(), prompt };
+  return prompt;
 }
 
 exports.sendMessage = async (req, res, next) => {
@@ -165,9 +172,12 @@ exports.submitLead = async (req, res, next) => {
     const session = await db.query('SELECT * FROM chat_sessions WHERE id = $1', [sessionId]);
     if (session.rows.length === 0) return next(new AppError('Session not found', 404));
 
-    const cleanName = String(name).trim();
-    const cleanContact = String(contact).trim();
-    const cleanDetails = String(details || '').trim();
+    const cleanName = String(name).trim().slice(0, 200);
+    const cleanContact = String(contact).trim().slice(0, 200);
+    const cleanDetails = String(details || '').trim().slice(0, 2000);
+    if (cleanName.length < 2) {
+      return next(new AppError('Name must be at least 2 characters', 400));
+    }
     const emailMatch = cleanContact.match(EMAIL_RE);
     const email = emailMatch ? emailMatch[0] : 'no-email@chat.local';
     const phoneLike = !emailMatch && /[+\d][\d\s-]{6,}/.test(cleanContact) ? cleanContact : null;

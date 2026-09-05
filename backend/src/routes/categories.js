@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const categoryController = require('../controllers/categoryController');
-const { protect } = require('../middleware/auth'); // actually it's auth not protect, let me check
+
 
 // Public routes
 router.get('/', categoryController.list);

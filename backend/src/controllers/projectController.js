@@ -3,19 +3,29 @@ const db = require('../config/database');
 exports.getAll = async (req, res, next) => {
   try {
     const { category, status, featured, page = 1, limit = 20 } = req.query;
-    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const safePage = Math.max(parseInt(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(parseInt(limit) || 20, 1), 50);
+    const offset = (safePage - 1) * safeLimit;
 
+    const isAdmin = req.user?.role === 'admin';
     let sql = 'FROM projects WHERE 1=1';
     const params = [];
 
     if (category) { params.push(category); sql += ` AND category = $${params.length}`; }
-    if (status) { params.push(status); sql += ` AND status = $${params.length}`; }
+    // Drafts are admin-only: anonymous callers always see published, even with ?status=.
+    if (isAdmin && status) { params.push(status); sql += ` AND status = $${params.length}`; }
+    else if (!isAdmin) { sql += ` AND status = 'published'`; }
     if (featured === 'true') { sql += ' AND featured = 1'; }
 
     const countResult = await db.query(`SELECT COUNT(*) AS count ${sql}`, params);
     const total = parseInt(countResult.rows[0].count);
 
-    params.push(parseInt(limit));
+    // countOnly: homepage stats need just the number, not a full row.
+    if (req.query.countOnly === '1') {
+      return res.json({ data: [], meta: { page: safePage, limit: safeLimit, total, totalPages: Math.ceil(total / safeLimit) } });
+    }
+
+    params.push(safeLimit);
     params.push(offset);
     const dataResult = await db.query(
       `SELECT * ${sql} ORDER BY display_order ASC, created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`,
@@ -24,7 +34,7 @@ exports.getAll = async (req, res, next) => {
 
     res.json({
       data: dataResult.rows,
-      meta: { page: parseInt(page), limit: parseInt(limit), total, totalPages: Math.ceil(total / parseInt(limit)) },
+      meta: { page: safePage, limit: safeLimit, total, totalPages: Math.ceil(total / safeLimit) },
     });
   } catch (err) {
     next(err);
@@ -33,8 +43,12 @@ exports.getAll = async (req, res, next) => {
 
 exports.getBySlug = async (req, res, next) => {
   try {
+    // Drafts are admin-only even by direct slug URL.
+    const isAdmin = req.user?.role === 'admin';
     const result = await db.query(
-      'SELECT * FROM projects WHERE slug = $1',
+      isAdmin
+        ? 'SELECT * FROM projects WHERE slug = $1'
+        : `SELECT * FROM projects WHERE slug = $1 AND status = 'published'`,
       [req.params.slug]
     );
     if (result.rows.length === 0) {
@@ -111,6 +125,9 @@ exports.remove = async (req, res, next) => {
 exports.reorder = async (req, res, next) => {
   try {
     const { orders } = req.body; // [{id, display_order}]
+    if (!Array.isArray(orders) || orders.length === 0 || orders.length > 200) {
+      return res.status(400).json({ error: 'orders must be a non-empty array (max 200)' });
+    }
     for (const item of orders) {
       await db.query('UPDATE projects SET display_order = $1 WHERE id = $2', [item.display_order, item.id]);
     }

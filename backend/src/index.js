@@ -26,15 +26,34 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
   process.exit(1);
 }
 
-// Auto-run migrations in production
-if (process.env.NODE_ENV === 'production') {
-  const migrate = require('./config/migrate');
-  const seed = require('./config/seed');
-  migrate().then(() => seed()).then(() => {
-    logger.info('Migrations & seeding complete');
-  }).catch((err) => {
-    logger.error('Migration error:', err.message);
-    process.exit(1);
+// Crash loudly on async failures instead of limping on in an undefined state.
+process.on('unhandledRejection', (err) => {
+  logger.error('Unhandled rejection:', err);
+  process.exit(1);
+});
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught exception:', err);
+  process.exit(1);
+});
+
+// Auto-run migrations in production BEFORE accepting traffic: serving requests
+// against a half-migrated schema is worse than a slightly slower boot.
+const migrate = require('./config/migrate');
+const seed = require('./config/seed');
+
+async function boot() {
+  if (process.env.NODE_ENV === 'production') {
+    try {
+      await migrate();
+      await seed();
+      logger.info('Migrations & seeding complete');
+    } catch (err) {
+      logger.error('Migration error:', err.message);
+      process.exit(1);
+    }
+  }
+  app.listen(PORT, () => {
+    logger.info(`Server running on http://localhost:${PORT}`);
   });
 }
 
@@ -83,12 +102,15 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { str
 app.use(express.json({ limit: '1mb' }));
 app.use('/uploads', express.static(uploadDir));
 
-// Swagger API docs
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customSiteTitle: 'Tareq Al-Omari Portfolio API',
-  customCss: '.swagger-ui .topbar { display: none }',
-}));
-app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+// Swagger API docs: dev-only. The spec exposes the full schema + example
+// credentials — no reason to publish that attack surface in production.
+if (process.env.NODE_ENV !== 'production') {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: 'Tareq Al-Omari Portfolio API',
+    customCss: '.swagger-ui .topbar { display: none }',
+  }));
+  app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+}
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -105,9 +127,16 @@ app.use('/api/categories', require('./routes/categories'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/analytics', require('./routes/analytics'));
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// Health check with a real DB probe: a shallow `{ok}` would keep Render
+// routing traffic while every query 500s (missing/corrupt/full DB).
+app.get('/api/health', async (req, res) => {
+  try {
+    const db = require('./config/database');
+    await db.query('SELECT 1');
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  } catch (err) {
+    res.status(503).json({ status: 'unhealthy', error: 'Database unreachable' });
+  }
 });
 
 // 404 handler
@@ -118,6 +147,4 @@ app.use((req, res) => {
 // Error handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  logger.info(`Server running on http://localhost:${PORT}`);
-});
+boot();

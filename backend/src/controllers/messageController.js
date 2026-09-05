@@ -61,8 +61,13 @@ exports.exportCsv = async (req, res, next) => {
     const result = await db.query('SELECT * FROM messages ORDER BY created_at DESC');
     const rows = result.rows;
     const header = 'id,name,email,subject,message,is_read,replied,created_at\n';
+    // Neutralize CSV formula injection: a leading =,+,-,@ runs code in Excel/Sheets.
+    const cell = (v) => {
+      const s = String(v ?? '').replace(/"/g, '""');
+      return /^[=+\-@\t\r]/.test(s) ? `"'${s}"` : `"${s}"`;
+    };
     const csv = rows.map((r) =>
-      `"${r.id}","${(r.name || '').replace(/"/g, '""')}","${(r.email || '').replace(/"/g, '""')}","${(r.subject || '').replace(/"/g, '""')}","${(r.message || '').replace(/"/g, '""')}",${r.is_read},${r.replied},"${r.created_at}"`
+      `${cell(r.id)},${cell(r.name)},${cell(r.email)},${cell(r.subject)},${cell(r.message)},${r.is_read},${r.replied},${cell(r.created_at)}`
     ).join('\n');
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename=messages-${Date.now()}.csv`);

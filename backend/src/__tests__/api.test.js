@@ -24,6 +24,7 @@ app.use('/api/chat', require('../routes/chat'));
 app.use('/api/analytics', require('../routes/analytics'));
 app.use('/api/contact-log', require('../routes/contactLog'));
 app.use('/api/skills', require('../routes/skills'));
+app.use('/api/testimonials', require('../routes/testimonials'));
 app.use('/api/settings', require('../routes/settings'));
 app.use('/api/upload', require('../routes/upload'));
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
@@ -670,5 +671,94 @@ describe('GET /api/analytics/summary', () => {
   it('requires authentication', async () => {
     const res = await request(app).get('/api/analytics/summary');
     expect(res.status).toBe(401);
+  });
+});
+
+describe('Draft gating (public sees published only)', () => {
+  it('forces published filter for anonymous project listings', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    await request(app).get('/api/projects');
+    const sql = db.query.mock.calls[0][0];
+    expect(sql).toContain(`status = 'published'`);
+  });
+
+  it('shows all statuses to authenticated admin', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    await request(app)
+      .get('/api/projects?status=draft')
+      .set('Authorization', `Bearer ${validToken}`);
+    const sql = db.query.mock.calls[0][0];
+    expect(sql).not.toContain(`status = 'published'`);
+    expect(sql).toContain('status = $1');
+  });
+
+  it('forces published filter for anonymous blog listings', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    await request(app).get('/api/blog');
+    expect(db.query.mock.calls[0][0]).toContain('published = 1');
+  });
+
+  it('returns 404 for draft slug to anonymous visitors', async () => {
+    // Mock simulates a draft row; controller SQL excludes it, but mocks ignore
+    // SQL — so assert the generated SQL carries the published guard instead.
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app).get('/api/blog/draft-post');
+    expect(res.status).toBe(404);
+    expect(db.query.mock.calls[0][0]).toContain('published = 1');
+  });
+});
+
+describe('Pagination hardening', () => {
+  it('clamps huge limits to 50', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ count: '1000' }] })
+      .mockResolvedValueOnce({ rows: [] });
+    const res = await request(app).get('/api/projects?limit=999999');
+    expect(res.status).toBe(200);
+    expect(res.body.meta.limit).toBe(50);
+  });
+
+  it('answers countOnly without row data', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{ count: '19' }] });
+    const res = await request(app).get('/api/projects?countOnly=1');
+    expect(res.status).toBe(200);
+    expect(res.body.meta.total).toBe(19);
+    expect(res.body.data).toHaveLength(0);
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects reorder without orders array', async () => {
+    const res = await request(app)
+      .put('/api/projects/reorder/batch')
+      .set('Authorization', `Bearer ${validToken}`)
+      .send({});
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('Write-path validation', () => {
+  it('rejects out-of-range rating on testimonial update', async () => {
+    const res = await request(app)
+      .put('/api/testimonials/t1')
+      .set('Authorization', `Bearer ${validToken}`)
+      .send({ rating: 99 });
+    expect(res.status).toBe(400);
+  });
+
+  it('allows partial skill updates without wiping fields', async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 's1', name: 'Node.js' }] });
+    const res = await request(app)
+      .put('/api/skills/s1')
+      .set('Authorization', `Bearer ${validToken}`)
+      .send({ proficiency: 5 });
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[0][0]).toContain('COALESCE');
+  });
+
+  it('rejects short names on contact', async () => {
+    const res = await request(app)
+      .post('/api/messages')
+      .send({ name: 'A', email: 'a@b.com', message: 'Hello world, this is long enough' });
+    expect(res.status).toBe(400);
   });
 });

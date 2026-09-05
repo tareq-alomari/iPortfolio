@@ -17,4 +17,19 @@ const auth = (req, res, next) => {
   }
 };
 
-module.exports = { auth };
+// Optional auth for public read routes: identifies admin callers (draft access)
+// without rejecting anonymous visitors.
+const authOptional = (req, res, next) => {
+  req.user = null;
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer ')) {
+    try {
+      req.user = jwt.verify(header.split(' ')[1], getJwtSecret());
+    } catch {
+      // Invalid/expired token on a public route: treat as anonymous.
+    }
+  }
+  next();
+};
+
+module.exports = { auth, authOptional };

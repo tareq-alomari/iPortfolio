@@ -26,8 +26,12 @@ exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { name, name_ar, category, proficiency, icon, display_order } = req.body;
+    // COALESCE: omitted fields keep their values instead of being wiped to NULL.
     const result = await db.query(
-      'UPDATE skills SET name=$1, name_ar=$2, category=$3, proficiency=$4, icon=$5, display_order=$6 WHERE id=$7 RETURNING *',
+      `UPDATE skills SET name=COALESCE($1,name), name_ar=COALESCE($2,name_ar),
+        category=COALESCE($3,category), proficiency=COALESCE($4,proficiency),
+        icon=COALESCE($5,icon), display_order=COALESCE($6,display_order)
+       WHERE id=$7 RETURNING *`,
       [name, name_ar, category, proficiency, icon, display_order, id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Skill not found' });

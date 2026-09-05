@@ -67,19 +67,32 @@ exports.track = async (req, res, next) => {
         visitorHash(clientIp(req), ua),
       ]
     );
-    // Lazy retention: prune old rows on write (cheap at this scale).
-    await db.query(`DELETE FROM analytics_events WHERE created_at < datetime('now', '-${RETENTION_DAYS} days')`);
+    // Lazy retention: prune on ~2% of writes instead of every pageview —
+    // per-request DELETE was the main writer-contention source under burst.
+    if (Math.random() < 0.02) {
+      await db.query(`DELETE FROM analytics_events WHERE created_at < datetime('now', '-${RETENTION_DAYS} days')`);
+    }
     res.status(201).json({ status: 'success', data: { tracked: true } });
   } catch (err) {
     next(err);
   }
 };
 
+// Dashboard charts are daily-granularity: 5-minute cache turns the heaviest
+// endpoint (7 aggregate scans) into 0-1 queries on repeat views.
+let summaryCache = { key: '', time: 0, data: null };
+const SUMMARY_TTL_MS = 5 * 60 * 1000;
+
 exports.summary = async (req, res, next) => {
   try {
     let days = parseInt(req.query.days || '14', 10);
     if (!Number.isFinite(days) || days < 1) days = 14;
     if (days > 90) days = 90;
+
+    const cacheKey = `days:${days}`;
+    if (summaryCache.key === cacheKey && Date.now() - summaryCache.time < SUMMARY_TTL_MS) {
+      return res.json({ status: 'success', data: summaryCache.data });
+    }
 
     const range = `created_at >= datetime('now', '-${days} days')`;
 
@@ -129,25 +142,24 @@ exports.summary = async (req, res, next) => {
       });
     }
 
-    res.json({
-      status: 'success',
-      data: {
-        days,
-        totals: {
-          views: Number(totals.rows[0]?.views || 0),
-          uniques: Number(totals.rows[0]?.uniques || 0),
-        },
-        today: {
-          views: Number(today.rows[0]?.views || 0),
-          uniques: Number(today.rows[0]?.uniques || 0),
-        },
-        series,
-        topPages: topPages.rows.map((r) => ({ path: r.path, views: Number(r.views) })),
-        topReferrers: topRefs.rows.map((r) => ({ ref: r.ref, views: Number(r.views) })),
-        browsers: browsers.rows.map((r) => ({ name: r.browser || 'Other', views: Number(r.views) })),
-        devices: devices.rows.map((r) => ({ name: r.device || 'desktop', views: Number(r.views) })),
+    const data = {
+      days,
+      totals: {
+        views: Number(totals.rows[0]?.views || 0),
+        uniques: Number(totals.rows[0]?.uniques || 0),
       },
-    });
+      today: {
+        views: Number(today.rows[0]?.views || 0),
+        uniques: Number(today.rows[0]?.uniques || 0),
+      },
+      series,
+      topPages: topPages.rows.map((r) => ({ path: r.path, views: Number(r.views) })),
+      topReferrers: topRefs.rows.map((r) => ({ ref: r.ref, views: Number(r.views) })),
+      browsers: browsers.rows.map((r) => ({ name: r.browser || 'Other', views: Number(r.views) })),
+      devices: devices.rows.map((r) => ({ name: r.device || 'desktop', views: Number(r.views) })),
+    };
+    summaryCache = { key: cacheKey, time: Date.now(), data };
+    res.json({ status: 'success', data });
   } catch (err) {
     next(err);
   }

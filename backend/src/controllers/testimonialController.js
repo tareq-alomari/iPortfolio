@@ -77,6 +77,12 @@ exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { name, position, content, rating } = req.body;
+    if (rating !== undefined) {
+      const r = parseInt(rating, 10);
+      if (!Number.isInteger(r) || r < 1 || r > 5) {
+        return next(new AppError('Rating must be between 1 and 5', 400));
+      }
+    }
     const result = await db.query(
       `UPDATE testimonials 
        SET name = COALESCE($1, name), 

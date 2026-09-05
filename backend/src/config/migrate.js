@@ -137,6 +137,15 @@ module.exports = async function migrate() {
     )`);
     await db.query(`CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at)`);
     await db.query(`CREATE INDEX IF NOT EXISTS idx_analytics_path ON analytics_events(path)`);
+    // Hot read paths: homepage lists, detail slugs, chat history, inbox.
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_projects_featured ON projects(featured, status)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_blog_published ON blog_posts(published, published_at)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_blog_slug ON blog_posts(slug)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_testimonials_status ON testimonials(status, created_at)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read)`);
 
     console.log('Tables created. Now seeding defaults...');
 
@@ -146,7 +155,7 @@ module.exports = async function migrate() {
       ('email', '"tareq@tareqalomari.dev"'),
       ('about_text_ar', '"أصمم وأبني أنظمة برمجية متينة وقابلة للتوسع. أركز على البنية النظيفة (Clean Architecture)، وتحسين الأداء، وحل المشكلات الهندسية المعقدة لتقديم حلول تقنية تتحمل أحمال العمل العالية."'),
       ('about_text_en', '"Architecting and building robust, scalable software systems. Focused on Clean Architecture, performance optimization, and solving complex engineering problems to deliver enterprise-grade solutions."')
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
+    ON CONFLICT(key) DO NOTHING`);
 
     console.log('Migrations completed successfully');
   } catch (err) {

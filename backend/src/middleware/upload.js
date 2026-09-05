@@ -1,6 +1,7 @@
 const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const { AppError } = require('./errorHandler');
 const { getUploadDir } = require('../config/paths');
 
 const storage = multer.diskStorage({
@@ -23,7 +24,8 @@ const fileFilter = (req, file, cb) => {
   if (allowedExt.has(ext) && allowedMime.has(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPG, PNG, GIF, WebP images and PDFs are allowed (max 5MB)'), false);
+    // AppError carries statusCode so errorHandler answers 400, not 500.
+    cb(new AppError('Only JPG, PNG, GIF, WebP images and PDFs are allowed (max 5MB)', 400), false);
   }
 };
 
