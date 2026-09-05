@@ -40,7 +40,7 @@ export default function DashboardPage() {
 
   const cards = [
     { id: 'projects', href: '/admin/projects', label: t('المشاريع', 'Projects'), value: stats.projects, icon: FolderKanban, color: 'text-blue-600 bg-blue-50' },
-    { id: 'posts', href: '/admin/blog', label: t('المقالات', 'Blog Posts'), value: stats.posts, icon: FileEdit, color: 'text-purple-600 bg-purple-50' },
+    { id: 'posts', href: '/admin/blog', label: t('المقالات', 'Blog Posts'), value: stats.posts, icon: FileEdit, color: 'text-sky-600 bg-sky-50' },
     { id: 'unread', href: '/admin/messages', label: t('الرسائل غير المقروءة', 'Unread Messages'), value: stats.unread, icon: MessageSquare, color: 'text-green-600 bg-green-50' },
     { id: 'skills', href: '/admin/skills', label: t('المهارات', 'Skills'), value: stats.skills, icon: BarChart3, color: 'text-orange-600 bg-orange-50' },
   ]

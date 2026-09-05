@@ -14,7 +14,7 @@ export default function NotFound() {
 
       <div className="relative z-10 animate-fade-in-up motion-reduce:animate-none glass-card rounded-3xl p-10 md:p-16 border border-white/10 shadow-2xl">
         <div className="mb-6 relative">
-          <span className="text-[8rem] md:text-[10rem] font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-primary via-primary-dark to-purple-800 drop-shadow-sm leading-none">
+          <span className="text-[8rem] md:text-[10rem] font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-primary via-primary-dark to-blue-900 drop-shadow-sm leading-none">
             404
           </span>
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20 bg-center mix-blend-overlay pointer-events-none" />

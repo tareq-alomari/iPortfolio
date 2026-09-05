@@ -80,6 +80,7 @@ app.use('/api/resume', require('./routes/resume'));
 app.use('/api/testimonials', require('./routes/testimonials'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/chat', require('./routes/chat'));
+app.use('/api/analytics', require('./routes/analytics'));
 
 // Health check
 app.get('/api/health', (req, res) => {

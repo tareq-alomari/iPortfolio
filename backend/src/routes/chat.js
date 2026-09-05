@@ -1,10 +1,19 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const chatController = require('../controllers/chatController');
 const { auth } = require('../middleware/auth');
 
-// Public route for widget
+// Same anti-spam budget as the public contact form (writes to the inbox).
+const leadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many requests, please try again later' },
+});
+
+// Public routes for widget
 router.post('/send', chatController.sendMessage);
+router.post('/lead', leadLimiter, chatController.submitLead);
 
 // Admin routes
 router.use(auth);

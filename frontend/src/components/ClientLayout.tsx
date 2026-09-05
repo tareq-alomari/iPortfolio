@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import ChatWidget from '@/components/ChatWidget'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
+import { analytics } from '@/lib/api'
 
 export function ClientLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
@@ -25,6 +26,20 @@ export function ClientLayout({ children }: { children: ReactNode }) {
       if (navigator.language?.startsWith('en')) setInitialLocale('en')
     } catch { /* ignore */ }
   }, [])
+
+  // First-party pageview tracking: public pages only, skipped for DNT users.
+  // Fire-and-forget (sendBeacon); never blocks rendering or fails visibly.
+  useEffect(() => {
+    if (isAdmin) return
+    try {
+      if (typeof navigator !== 'undefined' && (navigator as any).doNotTrack === '1') return
+      analytics.track({
+        path: pathname.split('?')[0] || '/',
+        referrer: typeof document !== 'undefined' ? document.referrer || '' : '',
+        lang: typeof document !== 'undefined' ? document.documentElement.lang || '' : '',
+      })
+    } catch { /* analytics must never break the page */ }
+  }, [pathname, isAdmin])
 
   return (
     <ErrorBoundary locale={initialLocale}>

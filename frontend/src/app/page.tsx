@@ -8,7 +8,7 @@ import { projects as projectsApi, skills as skillsApi, settings as settingsApi, 
 import type { Project, Skill, Settings, BlogPost } from '@/lib/types'
 import {
   ArrowLeft, ArrowRight, Code2, Sparkles, Download, Mail, Database, Server, Cpu, Braces, Terminal,
-  GraduationCap, BookOpen, GitBranch, Layers, Zap, CheckCircle2, Calendar,
+  BookOpen, GitBranch, Layers, Zap, CheckCircle2, Calendar,
   Users, Briefcase, Flag,
   type LucideIcon,
 } from 'lucide-react'
@@ -42,6 +42,7 @@ export default function Home() {
   const socials = socialsFromSettings(siteSettings)
   const [latestPosts, setLatestPosts] = useState<BlogPost[]>([])
   const [projectsTotal, setProjectsTotal] = useState(0)
+  const [blogTotal, setBlogTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
@@ -58,6 +59,7 @@ export default function Home() {
       setSiteSettings(st || {})
       setLatestPosts(Array.isArray(b?.data) ? b.data : [])
       setProjectsTotal(all?.meta?.total ?? 0)
+      setBlogTotal(b?.meta?.total ?? 0)
     }).catch((err: any) => setLoadError(err?.message || 'Failed to load'))
       .finally(() => setLoading(false))
   }, [])
@@ -323,9 +325,9 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
             { end: projectsTotal, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2, color: 'from-blue-500/20 to-cyan-500/5' },
-            { end: 30, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Braces, color: 'from-purple-500/20 to-pink-500/5' },
+            { end: skillList.length, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Braces, color: 'from-sky-500/20 to-cyan-500/5' },
+            { end: blogTotal, suffix: '+', labelAr: 'مقال', labelEn: 'Articles', icon: BookOpen, color: 'from-amber-500/20 to-yellow-500/5' },
             { end: 3, suffix: '+', labelAr: 'سنوات خبرة', labelEn: 'Years Exp.', icon: Server, color: 'from-green-500/20 to-emerald-500/5' },
-            { end: 6, suffix: '+', labelAr: 'شهادة ودورة', labelEn: 'Certificates', icon: GraduationCap, color: 'from-orange-500/20 to-yellow-500/5' },
           ].map((s) => {
             const Icon = s.icon
             return (

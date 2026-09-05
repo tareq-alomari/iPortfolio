@@ -232,7 +232,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             { end: 36, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2, color: 'from-blue-500/20 to-cyan-500/5' },
-            { end: 30, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Zap, color: 'from-purple-500/20 to-pink-500/5' },
+            { end: 30, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Zap, color: 'from-sky-500/20 to-cyan-500/5' },
             { end: 6, suffix: '+', labelAr: 'شهادة', labelEn: 'Certifications', icon: Trophy, color: 'from-amber-500/20 to-yellow-500/5' },
             { end: 3, suffix: '+', labelAr: 'سنوات خبرة', labelEn: 'Years Exp.', icon: Star, color: 'from-green-500/20 to-emerald-500/5' },
           ].map((s) => {

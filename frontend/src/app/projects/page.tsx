@@ -11,7 +11,7 @@ import { Sparkles, Grid3X3, List, ChevronLeft, ChevronRight, FolderGit2, Globe }
 
 const catColors: Record<string, string> = {
   backend: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  fullstack: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+  fullstack: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
   ai: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   mobile: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
   desktop: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',

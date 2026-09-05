@@ -82,7 +82,7 @@ export default function BlogPostPage() {
       </Link>
 
       {/* ===== HEADER ===== */}
-      <header className="scroll-reveal relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-purple-800 via-primary-dark to-primary p-8 text-white shadow-xl md:p-12 lg:p-16">
+      <header className="scroll-reveal relative mb-12 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-primary-dark to-primary p-8 text-white shadow-xl md:p-12 lg:p-16">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20 bg-center" />
         <div className="absolute -left-16 -top-16 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -right-16 -bottom-16 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
@@ -91,7 +91,7 @@ export default function BlogPostPage() {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {post.tags?.map((tag, i) => (
               <span key={`${tag}-${i}`} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
-                <Tag size={12} className="text-pink-200" aria-hidden="true" />
+                <Tag size={12} className="text-sky-200" aria-hidden="true" />
                 {tag}
               </span>
             ))}
@@ -104,12 +104,12 @@ export default function BlogPostPage() {
           <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-white/90">
             {post.published_at && (
               <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
-                <Calendar size={14} className="text-pink-200" />
+                <Calendar size={14} className="text-sky-200" aria-hidden="true" />
                 {new Date(post.published_at).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </span>
             )}
             <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
-              <User size={14} className="text-pink-200" />
+                <User size={14} className="text-sky-200" aria-hidden="true" />
               {t('طارق العمري', 'Tareq Al-Omari')}
             </span>
           </div>

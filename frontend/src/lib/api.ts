@@ -106,6 +106,41 @@ export function paginate<T>(items: T[], page: number, perPage: number): { visibl
   return { visible: items.slice((safePage - 1) * perPage, safePage * perPage), totalPages, safePage }
 }
 
+export interface AnalyticsSummary {
+  days: number
+  totals: { views: number; uniques: number }
+  today: { views: number; uniques: number }
+  series: { day: string; views: number; uniques: number }[]
+  topPages: { path: string; views: number }[]
+  topReferrers: { ref: string; views: number }[]
+  browsers: { name: string; views: number }[]
+  devices: { name: string; views: number }[]
+}
+
+// First-party analytics (no cookies, hashed visitor id, admin pages excluded)
+export const analytics = {
+  track: (data: { path: string; referrer?: string; lang?: string }) => {
+    const url = `${API}/analytics/track`
+    const body = JSON.stringify(data)
+    try {
+      if (typeof navigator !== 'undefined' && 'sendBeacon' in navigator) {
+        const ok = navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))
+        if (ok) return Promise.resolve()
+      }
+    } catch { /* fall through to fetch */ }
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    }).catch(() => {})
+  },
+  summary: (days = 14) =>
+    req<{ status: string; data: AnalyticsSummary }>(`/analytics/summary?days=${days}`, {
+      headers: authHeaders(),
+    }),
+}
+
 export function scrollToTopSmooth() {
   if (typeof window === 'undefined') return
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
@@ -393,13 +428,33 @@ export const categories = {
     }),
 }
 
+export interface ChatProject {
+  slug: string
+  title_en: string
+  title_ar: string
+  brief_en?: string
+  brief_ar?: string
+  cover_image?: string
+}
+
+export interface ChatAction {
+  type: 'book' | 'project' | 'socials' | 'projects'
+  projects?: ChatProject[]
+}
+
 // AI Chat
 export const chat = {
   send: (message: string, sessionId?: string) =>
-    req<{ status: string; data: { sessionId: string; reply: string } }>('/chat/send', {
+    req<{ status: string; data: { sessionId: string; reply: string; actions?: ChatAction[] } }>('/chat/send', {
       method: 'POST',
       timeoutMs: 120000, // LLM replies can take a while
       body: JSON.stringify({ message, sessionId }),
+    }),
+  submitLead: (data: { sessionId: string; name: string; contact: string; kind: 'consultation' | 'project'; details?: string }) =>
+    req<{ status: string; data: { messageId: string } }>('/chat/lead', {
+      method: 'POST',
+      timeoutMs: 30000,
+      body: JSON.stringify(data),
     }),
   getAdminSessions: (params?: Record<string, string>) => {
     const qs = params ? '?' + new URLSearchParams(params).toString() : ''

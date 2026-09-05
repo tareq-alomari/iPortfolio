@@ -2,6 +2,13 @@ jest.mock('../config/database', () => ({
   query: jest.fn(),
 }));
 
+jest.mock('groq-sdk', () => {
+  const completions = { create: jest.fn() };
+  const Groq = jest.fn(() => ({ chat: { completions } }));
+  globalThis.__groqCompletions = completions;
+  return Groq;
+});
+
 const request = require('supertest');
 const express = require('express');
 const { errorHandler } = require('../middleware/errorHandler');
@@ -13,6 +20,8 @@ app.use('/api/auth', require('../routes/auth'));
 app.use('/api/projects', require('../routes/projects'));
 app.use('/api/blog', require('../routes/blog'));
 app.use('/api/messages', require('../routes/messages'));
+app.use('/api/chat', require('../routes/chat'));
+app.use('/api/analytics', require('../routes/analytics'));
 app.use('/api/contact-log', require('../routes/contactLog'));
 app.use('/api/skills', require('../routes/skills'));
 app.use('/api/settings', require('../routes/settings'));
@@ -536,5 +545,130 @@ describe('Error Handler', () => {
     db.query.mockRejectedValue(new Error('DB connection lost'));
     const res = await request(app).get('/api/projects');
     expect(res.status).toBe(500);
+  });
+});
+
+describe('POST /api/chat/lead', () => {
+  it('validates required fields', async () => {
+    const res = await request(app)
+      .post('/api/chat/lead')
+      .send({ sessionId: 's1', name: '', contact: '' });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects invalid kind', async () => {
+    const res = await request(app)
+      .post('/api/chat/lead')
+      .send({ sessionId: 's1', name: 'A', contact: 'a@b.com', kind: 'spam' });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 for unknown session', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .post('/api/chat/lead')
+      .send({ sessionId: 'nope', name: 'A', contact: 'a@b.com', kind: 'project' });
+    expect(res.status).toBe(404);
+  });
+
+  it('marks lead and creates inbox message (201)', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ id: 's1' }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: 'm9' }] });
+    const res = await request(app)
+      .post('/api/chat/lead')
+      .send({ sessionId: 's1', name: 'Sara', contact: 'sara@mail.com', kind: 'consultation', details: 'Need a store' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.messageId).toBe('m9');
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('UPDATE chat_sessions'),
+      expect.arrayContaining(['sara@mail.com'])
+    );
+  });
+});
+
+describe('POST /api/chat/send actions', () => {
+  it('strips action tags and returns structured actions', async () => {
+    process.env.GROQ_API_KEY = 'test-key';
+    globalThis.__groqCompletions.create.mockResolvedValue({
+      choices: [{ message: { content: 'بالتأكيد! اضغط الزر بالأسفل.\n[ACTION:book]' } }],
+    });
+    db.query
+      .mockResolvedValueOnce({ rows: [{ id: 's1' }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] });
+    const res = await request(app)
+      .post('/api/chat/send')
+      .send({ message: 'أريد حجز استشارة' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.reply).not.toContain('[ACTION');
+    expect(res.body.data.actions).toEqual([{ type: 'book' }]);
+    delete process.env.GROQ_API_KEY;
+  });
+});
+
+describe('POST /api/analytics/track', () => {
+  it('records a pageview (201)', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .post('/api/analytics/track')
+      .set('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0')
+      .send({ path: '/projects', referrer: 'https://google.com/search', lang: 'ar' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.tracked).toBe(true);
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO analytics_events'),
+      expect.arrayContaining(['/projects'])
+    );
+  });
+
+  it('skips admin paths without storing', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .post('/api/analytics/track')
+      .send({ path: '/admin/dashboard' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.tracked).toBe(false);
+    expect(db.query).not.toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO analytics_events'),
+      expect.anything()
+    );
+  });
+
+  it('validates path', async () => {
+    const res = await request(app)
+      .post('/api/analytics/track')
+      .send({ path: 'not-a-path' });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('GET /api/analytics/summary', () => {
+  it('returns report shape when authenticated', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ views: '10', uniques: '4' }] })
+      .mockResolvedValueOnce({ rows: [{ views: '2', uniques: '2' }] })
+      .mockResolvedValueOnce({ rows: [{ day: '2026-09-04', views: '10', uniques: '4' }] })
+      .mockResolvedValueOnce({ rows: [{ path: '/', views: '6' }] })
+      .mockResolvedValueOnce({ rows: [{ ref: '(direct)', views: '6' }] })
+      .mockResolvedValueOnce({ rows: [{ browser: 'Chrome', views: '8' }] })
+      .mockResolvedValueOnce({ rows: [{ device: 'desktop', views: '9' }] });
+    const res = await request(app)
+      .get('/api/analytics/summary?days=7')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.totals.views).toBe(10);
+    expect(res.body.data.series).toHaveLength(7);
+    expect(res.body.data.topPages[0].path).toBe('/');
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app).get('/api/analytics/summary');
+    expect(res.status).toBe(401);
   });
 });

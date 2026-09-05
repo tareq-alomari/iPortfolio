@@ -6,6 +6,19 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || 'no_key', // This will fail nicely if not provided, or we can check later
 });
 
+const ACTION_RE = /\[ACTION:(book|project|socials|projects)\]/;
+
+/** Extract a single machine action tag; the visitor only ever sees the clean text. */
+function extractActions(reply) {
+  const text = String(reply || '');
+  const match = text.match(ACTION_RE);
+  const actions = match ? [{ type: match[1] }] : [];
+  const clean = text.replace(/^\s*\[ACTION:[a-z]+\]\s*$/gmi, '').trim();
+  return { clean, actions };
+}
+
+const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+
 async function getRAGContext() {
   const [settings, skills, projects] = await Promise.all([
     db.query('SELECT value FROM settings WHERE key = $1', ['bio']),
@@ -48,7 +61,15 @@ ${projectsList}
 - Be concise, welcoming, and highly professional.
 - If asked about projects, briefly mention 1-2 relevant ones from the list.
 - When analyzing requirements, ask 2-3 targeted questions to understand the technical scope before asking for contact details.
-- DO NOT break character. You are his assistant, not Tareq himself.`;
+- DO NOT break character. You are his assistant, not Tareq himself.
+
+# Interactive Actions (machine protocol — the visitor NEVER sees this):
+When the visitor's intent is clear, end your reply with EXACTLY ONE action tag on its own final line. The system turns it into interactive buttons/cards.
+- Wants to book a consultation or a call: [ACTION:book]
+- Wants to request, start, or discuss a new project: [ACTION:project]
+- Asks for social media, contact links, WhatsApp, GitHub, or LinkedIn: [ACTION:socials]
+- Asks to see projects or portfolio work: [ACTION:projects]
+Rules: at most one tag per reply; the tag must be the very last line; never explain or mention tags; when unsure, omit the tag entirely.`;
 }
 
 exports.sendMessage = async (req, res, next) => {
@@ -88,22 +109,90 @@ exports.sendMessage = async (req, res, next) => {
       max_tokens: 1024,
     });
 
-    const reply = chatCompletion.choices[0]?.message?.content || "عذراً، لم أتمكن من معالجة طلبك بشكل صحيح. هل يمكنك توضيح سؤالك أكثر؟";
-    
+    const rawReply = chatCompletion.choices[0]?.message?.content || "عذراً، لم أتمكن من معالجة طلبك بشكل صحيح. هل يمكنك توضيح سؤالك أكثر؟";
+
     if (!chatCompletion.choices[0]?.message?.content) {
       console.error('Groq returned empty response:', JSON.stringify(chatCompletion));
     }
 
-    // Save assistant message
+    const { clean: reply, actions } = extractActions(rawReply);
+
+    // Attach project cards when the assistant offered to show work.
+    if (actions.some((a) => a.type === 'projects')) {
+      try {
+        const featured = await db.query(
+          `SELECT slug, title_en, title_ar, brief_en, brief_ar, cover_image
+           FROM projects WHERE featured = 1 AND status = 'published'
+           ORDER BY display_order ASC, created_at DESC LIMIT 4`
+        );
+        const act = actions.find((a) => a.type === 'projects');
+        if (act) act.projects = featured.rows;
+      } catch { /* cards are enhancement-only; never fail the reply */ }
+    }
+
+    // Save the CLEAN assistant message (tags must not leak into history/admin).
     await db.query('INSERT INTO chat_messages (session_id, role, content) VALUES ($1, $2, $3)', [sid, 'assistant', reply]);
 
     // Check if email or phone is found in the conversation roughly (to mark as lead)
-    const emailMatch = message.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    const emailMatch = message.match(EMAIL_RE);
     if (emailMatch) {
       await db.query('UPDATE chat_sessions SET lead_email = $1, status = $2 WHERE id = $3', [emailMatch[0], 'lead', sid]);
     }
 
-    res.json({ status: 'success', data: { sessionId: sid, reply } });
+    res.json({ status: 'success', data: { sessionId: sid, reply, actions } });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Capture a consultation booking or project request from the chat widget.
+ * Updates the session lead info AND drops a row into the admin inbox
+ * (messages), so nothing needs a new table or admin UI.
+ */
+exports.submitLead = async (req, res, next) => {
+  try {
+    const { sessionId, name, contact, kind, details } = req.body;
+    if (!sessionId || !String(name || '').trim() || !String(contact || '').trim()) {
+      return next(new AppError('Session, name and contact are required', 400));
+    }
+    if (!['consultation', 'project'].includes(kind)) {
+      return next(new AppError('Invalid lead kind', 400));
+    }
+
+    const session = await db.query('SELECT * FROM chat_sessions WHERE id = $1', [sessionId]);
+    if (session.rows.length === 0) return next(new AppError('Session not found', 404));
+
+    const cleanName = String(name).trim();
+    const cleanContact = String(contact).trim();
+    const cleanDetails = String(details || '').trim();
+    const emailMatch = cleanContact.match(EMAIL_RE);
+    const email = emailMatch ? emailMatch[0] : 'no-email@chat.local';
+    const phoneLike = !emailMatch && /[+\d][\d\s-]{6,}/.test(cleanContact) ? cleanContact : null;
+
+    await db.query(
+      `UPDATE chat_sessions
+       SET lead_email = COALESCE(lead_email, $1),
+           lead_phone = COALESCE(lead_phone, $2),
+           status = 'lead', updated_at = CURRENT_TIMESTAMP
+       WHERE id = $3`,
+      [emailMatch ? emailMatch[0] : null, phoneLike, sessionId]
+    );
+
+    const subject = kind === 'consultation' ? 'حجز استشارة عبر الشات' : 'طلب مشروع عبر الشات';
+    const body = [
+      `الاسم: ${cleanName}`,
+      `التواصل: ${cleanContact}`,
+      cleanDetails ? `التفاصيل: ${cleanDetails}` : null,
+      `(من محادثة الشات)`,
+    ].filter(Boolean).join('\n');
+
+    const msg = await db.query(
+      'INSERT INTO messages (name, email, subject, message) VALUES ($1, $2, $3, $4) RETURNING id',
+      [cleanName, email, subject, body]
+    );
+
+    res.status(201).json({ status: 'success', data: { messageId: msg.rows[0].id } });
   } catch (err) {
     next(err);
   }

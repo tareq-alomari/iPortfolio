@@ -123,6 +123,21 @@ module.exports = async function migrate() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // First-party pageview analytics (privacy-friendly: hashed visitor id, 90-day retention)
+    await db.query(`CREATE TABLE IF NOT EXISTS analytics_events (
+      id TEXT PRIMARY KEY DEFAULT (hex(randomblob(16))),
+      path TEXT NOT NULL,
+      referrer_host TEXT DEFAULT '',
+      browser TEXT DEFAULT '',
+      os TEXT DEFAULT '',
+      device TEXT DEFAULT 'desktop', -- 'desktop' or 'mobile'
+      lang TEXT DEFAULT '',
+      visitor_hash TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_analytics_path ON analytics_events(path)`);
+
     console.log('Tables created. Now seeding defaults...');
 
     await db.query(`INSERT INTO settings (key, value) VALUES

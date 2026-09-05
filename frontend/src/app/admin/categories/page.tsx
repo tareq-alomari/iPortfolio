@@ -217,7 +217,7 @@ export default function AdminCategories() {
                   <div className="text-xs text-text-muted" dir="auto">{locale === 'ar' ? item.name_en : item.name_ar}</div>
                 </td>
                 <td className="px-6 py-4">
-                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${item.type === 'project' ? 'bg-primary/10 text-primary-dark' : 'bg-purple-100 text-purple-700'}`}>
+                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${item.type === 'project' ? 'bg-primary/10 text-primary-dark' : 'bg-sky-100 text-sky-700'}`}>
                     {item.type === 'project' ? t('مشروع', 'Project') : t('مدونة', 'Blog')}
                   </span>
                   <span

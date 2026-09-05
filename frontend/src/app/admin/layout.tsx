@@ -5,10 +5,11 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocale } from '@/context/LocaleContext'
 import { auth as authApi } from '@/lib/api'
-import { LayoutDashboard, FolderKanban, FileEdit, Mail, BarChart3, Settings, LogOut, Menu, X, Languages, MousePointerClick, Tags, Bot, Star, FileText } from 'lucide-react'
+import { LayoutDashboard, FolderKanban, FileEdit, Mail, BarChart3, Settings, LogOut, Menu, X, Languages, MousePointerClick, Tags, Bot, Star, FileText, TrendingUp } from 'lucide-react'
 
 const sidebarLinks = [
   { href: '/admin/dashboard', ar: 'لوحة التحكم', en: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/analytics', ar: 'التحليلات', en: 'Analytics', icon: TrendingUp },
   { href: '/admin/ai', ar: 'المساعد الذكي', en: 'AI Assistant', icon: Bot },
   { href: '/admin/categories', ar: 'التصنيفات', en: 'Categories', icon: Tags },
   { href: '/admin/projects', ar: 'المشاريع', en: 'Projects', icon: FolderKanban },

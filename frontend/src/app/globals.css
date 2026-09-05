@@ -5,10 +5,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #5f5ff2;
-  --color-primary-dark: #4f46e5;
-  --color-primary-light: #e0e7ff;
-  --color-primary-50: #eef2ff;
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-primary-light: #dbeafe;
+  --color-primary-50: #eff6ff;
   --color-secondary: #06b6d4;
   --color-secondary-dark: #0891b2;
   --color-accent: #f59e0b;
@@ -38,10 +38,10 @@
    border-border, bg-surface-alt/50, text-primary, …) flips automatically
    because utilities reference these variables. */
 .dark {
-  --color-primary: #818cf8;
-  --color-primary-dark: #6366f1;
-  --color-primary-light: rgba(99, 102, 241, 0.25);
-  --color-primary-50: rgba(99, 102, 241, 0.15);
+  --color-primary: #60a5fa;
+  --color-primary-dark: #3b82f6;
+  --color-primary-light: rgba(59, 130, 246, 0.3);
+  --color-primary-50: rgba(59, 130, 246, 0.18);
   --color-secondary: #22d3ee;
   --color-secondary-dark: #06b6d4;
   --color-accent: #fbbf24;
@@ -384,6 +384,10 @@ html {
 .dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.12) !important; }
 .dark .bg-orange-100 { background-color: rgba(249, 115, 22, 0.18) !important; }
 .dark .text-cyan-700 { color: #67e8f9 !important; }
+.dark .text-sky-600 { color: #38bdf8 !important; }
+.dark .text-sky-700 { color: #7dd3fc !important; }
+.dark .bg-sky-50 { background-color: rgba(2, 132, 184, 0.15) !important; }
+.dark .bg-sky-100 { background-color: rgba(2, 132, 184, 0.2) !important; }
 .dark .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.15) !important; }
 .dark .text-emerald-700 { color: #6ee7b7 !important; }
 .dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.15) !important; }
