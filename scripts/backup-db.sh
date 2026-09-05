@@ -3,7 +3,8 @@ set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BACKUP_DIR="${BACKUP_DIR:-$ROOT/backups}"
-DB_FILE="$ROOT/database.sqlite"
+# Honors DB_PATH (e.g. /data/database.sqlite with a Render Disk).
+DB_FILE="${DB_PATH:-$ROOT/database.sqlite}"
 RETENTION_DAYS="${RETENTION_DAYS:-7}"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
@@ -16,7 +17,12 @@ if [ ! -f "$DB_FILE" ]; then
 fi
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Backing up SQLite database..."
-cp "$DB_FILE" "$FILENAME"
+# .backup checkpoints WAL into a consistent snapshot; plain cp can tear under write load.
+if command -v sqlite3 >/dev/null 2>&1; then
+  sqlite3 "$DB_FILE" ".backup '$FILENAME'"
+else
+  cp "$DB_FILE" "$FILENAME"
+fi
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Backup saved: $FILENAME ($(du -h "$FILENAME" | cut -f1))"
 
