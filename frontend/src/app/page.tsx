@@ -46,22 +46,35 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
-  useEffect(() => {
-    Promise.all([
+  const loadHome = () => {
+    setLoading(true)
+    setLoadError('')
+    // allSettled: one 429 must not blank the whole page. Render whatever
+    // succeeded and warn only about the failed sections.
+    Promise.allSettled([
       projectsApi.list({ featured: 'true', limit: '6' }),
       skillsApi.list(),
       settingsApi.get(),
       blogApi.list({ published: 'true', limit: '3' }),
       projectsApi.list({ limit: '1' }),
-    ]).then(([p, s, st, b, all]) => {
-      setFeatured(Array.isArray(p?.data) ? p.data : [])
-      setSkillList(Array.isArray(s) ? s : [])
-      setSiteSettings(st || {})
-      setLatestPosts(Array.isArray(b?.data) ? b.data : [])
-      setProjectsTotal(all?.meta?.total ?? 0)
-      setBlogTotal(b?.meta?.total ?? 0)
-    }).catch((err: any) => setLoadError(err?.message || 'Failed to load'))
+    ]).then((results) => {
+      const [p, s, st, b, all] = results
+      if (p.status === 'fulfilled') setFeatured(Array.isArray(p.value?.data) ? p.value.data : [])
+      if (s.status === 'fulfilled') setSkillList(Array.isArray(s.value) ? s.value : [])
+      if (st.status === 'fulfilled') setSiteSettings(st.value || {})
+      if (b.status === 'fulfilled') {
+        setLatestPosts(Array.isArray(b.value?.data) ? b.value.data : [])
+        setBlogTotal(b.value?.meta?.total ?? 0)
+      }
+      if (all.status === 'fulfilled') setProjectsTotal(all.value?.meta?.total ?? 0)
+      const failed = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined
+      if (failed) setLoadError((failed.reason as any)?.message || 'Failed to load')
+    })
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadHome()
   }, [])
 
   const reduceMotion = useMemo(
@@ -137,7 +150,7 @@ export default function Home() {
       {loadError && (
         <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
           {t('تعذر تحميل بعض الأقسام. تحقق من الاتصال ثم أعد المحاولة.', 'Some sections failed to load. Check your connection and retry.')}
-          <button onClick={() => window.location.reload()} className="ms-3 rounded font-medium underline hover:text-red-800 focus-visible:outline-2 focus-visible:outline-red-600">
+          <button onClick={loadHome} className="ms-3 rounded font-medium underline hover:text-red-800 focus-visible:outline-2 focus-visible:outline-red-600">
             {t('إعادة المحاولة', 'Retry')}
           </button>
         </div>

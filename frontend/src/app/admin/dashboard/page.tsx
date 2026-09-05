@@ -20,21 +20,24 @@ export default function DashboardPage() {
     const pendingCount = tmApi.listAdmin()
       .then((r) => (Array.isArray(r?.data) ? r.data.filter((x: any) => x.status === 'pending').length : 0))
       .catch(() => 0)
-    Promise.all([
+    Promise.allSettled([
       projectsApi.list({ limit: '1' }),
       messagesApi.unreadCount(),
       skillsApi.list(),
       blogApi.list({ limit: '1' }),
       pendingCount,
-    ]).then(([p, u, s, b, pending]) => {
+    ]).then((results) => {
+      const [p, u, s, b, pending] = results
       setStats({
-        projects: p?.meta?.total ?? 0,
-        unread: u?.count ?? 0,
-        skills: Array.isArray(s) ? s.length : 0,
-        posts: b?.meta?.total ?? 0,
-        pending,
+        projects: p.status === 'fulfilled' ? (p.value?.meta?.total ?? 0) : 0,
+        unread: u.status === 'fulfilled' ? (u.value?.count ?? 0) : 0,
+        skills: s.status === 'fulfilled' && Array.isArray(s.value) ? s.value.length : 0,
+        posts: b.status === 'fulfilled' ? (b.value?.meta?.total ?? 0) : 0,
+        pending: pending.status === 'fulfilled' ? (pending.value as number) ?? 0 : 0,
       })
-    }).catch((err: any) => setError(err?.message || 'Failed to load'))
+      const failed = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined
+      if (failed) setError((failed.reason as any)?.message || 'Failed to load')
+    })
       .finally(() => setLoading(false))
   }, [])
 

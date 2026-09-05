@@ -222,7 +222,14 @@ export default function AdminMessagesPage() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            query ? (
+            error ? (
+              <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                <p className="text-sm text-text-muted">{t('تعذر تحميل الرسائل. تحقق من الاتصال ثم أعد المحاولة.', 'Could not load messages. Check your connection and retry.')}</p>
+                <button onClick={load} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-primary">
+                  {t('إعادة المحاولة', 'Retry')}
+                </button>
+              </div>
+            ) : query ? (
               <EmptyState
                 icon={<Search size={20} className="text-primary" />}
                 title={t('لا توجد نتائج مطابقة', 'No matching results')}

@@ -13,7 +13,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const url = `${SITE}/projects/${encodeURIComponent(params.slug)}`
   try {
-    const res = await fetch(`${API_URL}/projects/${encodeURIComponent(params.slug)}`, { next: { revalidate: 3600 } })
+    // Timeout: a cold backend (30-60s) must not stall crawler TTFB.
+    const res = await fetch(`${API_URL}/projects/${encodeURIComponent(params.slug)}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) })
     if (!res.ok) return { title: 'مستند غير موجود | Not Found' }
 
     const project = await res.json()

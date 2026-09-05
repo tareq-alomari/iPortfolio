@@ -14,48 +14,86 @@ export class ApiError extends Error {
   }
 }
 
-type ReqOptions = RequestInit & { timeoutMs?: number }
+type ReqOptions = RequestInit & { timeoutMs?: number; retries?: number }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+function retryDelayMs(attempt: number, res?: Response): number {
+  // Respect Retry-After when the backend sends it (seconds or HTTP date).
+  const ra = res?.headers?.get('Retry-After')
+  if (ra) {
+    const secs = Number(ra)
+    if (Number.isFinite(secs)) return Math.min(secs * 1000, 10000)
+    const when = Date.parse(ra)
+    if (Number.isFinite(when)) return Math.min(Math.max(when - Date.now(), 0), 10000)
+  }
+  // Exponential backoff with jitter: 600ms, 1200ms, ...
+  return Math.min(600 * 2 ** attempt, 5000) + Math.random() * 200
+}
 
 async function req<T>(path: string, options?: ReqOptions): Promise<T> {
   const url = `${API}${path}`
-  const { timeoutMs = 45000, ...init } = options ?? {}
-  // Caller-provided signals are respected as-is; otherwise guard against hung requests.
-  const ctrl = init.signal ? null : new AbortController()
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null
-  try {
-    const hasBody = init.body !== undefined && init.body !== null
-    const res = await fetch(url, {
-      ...init,
-      signal: init.signal ?? ctrl?.signal,
-      headers: {
-        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-        ...init.headers,
-      },
-    })
-    if (!res.ok) {
-      // Expired/invalid token on an authenticated call -> drop it and bounce to login.
-      // The login call itself carries no Authorization header, so bad credentials are unaffected.
-      const sentAuth = (init.headers as Record<string, string> | undefined)?.['Authorization']
-      if (res.status === 401 && sentAuth && typeof window !== 'undefined') {
-        try { localStorage.removeItem('token') } catch { /* private mode */ }
-        const next = window.location.pathname.startsWith('/admin/')
-          ? `?next=${encodeURIComponent(window.location.pathname)}&expired=1`
-          : '?expired=1'
-        if (window.location.pathname !== '/admin') window.location.href = `/admin${next}`
+  const { timeoutMs = 45000, retries, ...init } = options ?? {}
+  const method = (init.method || 'GET').toUpperCase()
+  // Only retry idempotent reads; writes (POST/PUT/DELETE) must not replay.
+  const maxRetries = retries ?? (method === 'GET' ? 2 : 0)
+  let attempt = 0
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    // Caller-provided signals are respected as-is; otherwise guard against hung requests.
+    const ctrl = init.signal ? null : new AbortController()
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null
+    try {
+      const hasBody = init.body !== undefined && init.body !== null
+      const res = await fetch(url, {
+        ...init,
+        signal: init.signal ?? ctrl?.signal,
+        headers: {
+          ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+          ...init.headers,
+        },
+      })
+      if (res.status === 429 || (res.status >= 502 && res.status <= 504)) {
+        if (attempt < maxRetries) {
+          const wait = retryDelayMs(attempt, res)
+          await res.arrayBuffer().catch(() => {})
+          await sleep(wait)
+          attempt++
+          continue
+        }
       }
-      const body = await res.json().catch(() => ({ error: res.statusText }))
-      throw new ApiError(body.error || body.errors?.[0]?.msg || 'Request failed', res.status)
+      if (!res.ok) {
+        // Expired/invalid token on an authenticated call -> drop it and bounce to login.
+        // The login call itself carries no Authorization header, so bad credentials are unaffected.
+        const sentAuth = (init.headers as Record<string, string> | undefined)?.['Authorization']
+        if (res.status === 401 && sentAuth && typeof window !== 'undefined') {
+          try { localStorage.removeItem('token') } catch { /* private mode */ }
+          const next = window.location.pathname.startsWith('/admin/')
+            ? `?next=${encodeURIComponent(window.location.pathname)}&expired=1`
+            : '?expired=1'
+          if (window.location.pathname !== '/admin') window.location.href = `/admin${next}`
+        }
+        const body = await res.json().catch(() => ({ error: res.statusText }))
+        throw new ApiError(body.error || body.errors?.[0]?.msg || 'Request failed', res.status)
+      }
+      // Some endpoints (e.g. DELETE /categories) answer 204 with an empty body —
+      // res.json() would throw on those, so parse text defensively.
+      if (res.status === 204) return undefined as T
+      const text = await res.text()
+      return (text ? JSON.parse(text) : undefined) as T
+    } catch (err: any) {
+      if (err instanceof ApiError) throw err
+      if (err?.name === 'AbortError') throw new ApiError('Request timed out, please try again', 408)
+      // Network failure on a GET: one more chance after a short pause.
+      if (attempt < maxRetries && method === 'GET') {
+        await sleep(retryDelayMs(attempt))
+        attempt++
+        continue
+      }
+      throw err
+    } finally {
+      if (timer) clearTimeout(timer)
     }
-    // Some endpoints (e.g. DELETE /categories) answer 204 with an empty body —
-    // res.json() would throw on those, so parse text defensively.
-    if (res.status === 204) return undefined as T
-    const text = await res.text()
-    return (text ? JSON.parse(text) : undefined) as T
-  } catch (err: any) {
-    if (err?.name === 'AbortError') throw new ApiError('Request timed out, please try again', 408)
-    throw err
-  } finally {
-    if (timer) clearTimeout(timer)
   }
 }
 
@@ -345,19 +383,42 @@ export function socialsFromSettings(s?: Record<string, any> | null): SocialLinks
     phone: pick('contact_phone', DEFAULT_SOCIALS.phone),
   }
 }
+// Homepage + Footer (+ ChatWidget on open) all request /settings on the same
+// page view. Dedupe concurrent calls and cache for 5 minutes so one page view
+// costs a single GET instead of 2-3.
+let settingsCache: { data: Settings; expires: number } | null = null
+let settingsInflight: Promise<Settings> | null = null
+const SETTINGS_TTL_MS = 5 * 60 * 1000
+
 export const settings = {
-  get: () => req<Settings>('/settings'),
-  update: (key: string, value: any) =>
-    req<{ key: string; value: any }>('/settings', {
+  get: () => {
+    const now = Date.now()
+    if (settingsCache && settingsCache.expires > now) return Promise.resolve(settingsCache.data)
+    if (settingsInflight) return settingsInflight
+    settingsInflight = req<Settings>('/settings')
+      .then((data) => {
+        settingsCache = { data: data || {}, expires: Date.now() + SETTINGS_TTL_MS }
+        return settingsCache.data
+      })
+      .finally(() => { settingsInflight = null })
+    return settingsInflight
+  },
+  update: (key: string, value: any) => {
+    // Invalidate so admin edits are visible immediately.
+    settingsCache = null
+    return req<{ key: string; value: any }>('/settings', {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify({ key, value }),
-    }),
-  remove: (key: string) =>
-    req<{ message: string }>(`/settings/${enc(key)}`, {
+    })
+  },
+  remove: (key: string) => {
+    settingsCache = null
+    return req<{ message: string }>(`/settings/${enc(key)}`, {
       method: 'DELETE',
       headers: authHeaders(),
-    }),
+    })
+  },
 }
 
 // Resume (stored as `resume_url` setting; backend /api/resume redirects to it)

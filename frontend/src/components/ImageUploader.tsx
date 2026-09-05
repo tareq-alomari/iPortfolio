@@ -65,7 +65,7 @@ export function ImageUploader({ value, onChange, label }: ImageUploaderProps) {
         <label htmlFor={fileId} aria-disabled={uploading} className={`flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm transition-colors focus-within:outline-2 focus-within:outline-primary ${uploading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary hover:text-primary'}`}>
           {uploading ? <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />}
           <span className="sr-only">{t('رفع صورة', 'Upload image')}</span>
-          <input ref={inputRef} id={fileId} type="file" accept="image/*" onChange={handleFile} disabled={uploading} className="sr-only" aria-label={t('اختر ملف صورة', 'Choose an image file')} aria-describedby={error ? errorId : undefined} />
+          <input ref={inputRef} id={fileId} type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,image/jpeg,image/png,image/gif,image/webp,application/pdf" onChange={handleFile} disabled={uploading} className="sr-only" aria-label={t('اختر ملف صورة', 'Choose an image file')} aria-describedby={error ? errorId : undefined} />
         </label>
         {value && (
           <button type="button" onClick={() => onChange('')} aria-label={t('إزالة الصورة', 'Remove image')} className="rounded-lg p-2 text-text-muted hover:text-red-500 focus-visible:outline-2 focus-visible:outline-primary">

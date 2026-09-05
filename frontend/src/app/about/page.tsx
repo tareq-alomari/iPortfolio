@@ -165,14 +165,14 @@ export default function AboutPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       api.get(),
       skillsApi.list(),
       projectsApi.list({ limit: '6' }),
     ]).then(([s, sk, p]) => {
-      setSettings(s || {})
-      setSkills(Array.isArray(sk) ? sk : [])
-      setProjects(Array.isArray(p?.data) ? p.data : [])
+      if (s.status === 'fulfilled') setSettings(s.value || {})
+      if (sk.status === 'fulfilled') setSkills(Array.isArray(sk.value) ? sk.value : [])
+      if (p.status === 'fulfilled') setProjects(Array.isArray(p.value?.data) ? p.value.data : [])
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
 

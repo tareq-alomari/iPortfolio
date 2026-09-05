@@ -18,6 +18,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   try {
     const res = await fetch(`${API_URL}/blog/${encodeURIComponent(slug)}`, {
       next: { revalidate: 3600 },
+      // Edge OG routes time out fast (10-25s): never wait out a cold backend.
+      signal: AbortSignal.timeout(8000),
     })
     if (res.ok) {
       const post = await res.json()

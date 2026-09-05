@@ -107,7 +107,9 @@ export default function ChatWidget() {
       // Backend without GROQ_API_KEY answers 500 "not configured": retrying is
       // pointless, so explain and point to the contact form instead.
       if (/not configured|api key/i.test(err?.message || '')) {
-        setMessages(prev => [...prev, { role: 'assistant', content: t('عذراً، خدمة المساعد غير مهيأة حالياً. يمكنك التواصل عبر نموذج الاتصال وسأرد عليك بنفسي.', 'Sorry, the assistant service is not configured right now. Please use the contact form and I will reply personally.') }])
+        // No session exists in this path, so the lead form can never open —
+        // offer the contact-links card instead of a dead end.
+        setMessages(prev => [...prev, { role: 'assistant', content: t('عذراً، خدمة المساعد غير مهيأة حالياً. يمكنك التواصل عبر نموذج الاتصال وسأرد عليك بنفسي.', 'Sorry, the assistant service is not configured right now. Please use the contact form and I will reply personally.'), actions: [{ type: 'socials' }] }])
       } else {
         setFailedMessage(text)
       }
@@ -234,9 +236,14 @@ export default function ChatWidget() {
             {failedMessage && (
               <div role="alert" className="flex flex-col items-start gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
                 <span>{t('تعذر إرسال الرسالة. تحقق من الاتصال ثم أعد المحاولة.', 'Message failed to send. Check your connection and retry.')}</span>
-                <button type="button" onClick={handleRetry} disabled={loading} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50">
-                  {t('إعادة المحاولة', 'Retry')}
-                </button>
+                <div className="flex gap-2">
+                  <button type="button" onClick={handleRetry} disabled={loading} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50">
+                    {t('إعادة المحاولة', 'Retry')}
+                  </button>
+                  <Link href="/contact" onClick={close} className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                    {t('نموذج التواصل', 'Contact form')}
+                  </Link>
+                </div>
               </div>
             )}
             

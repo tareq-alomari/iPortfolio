@@ -272,7 +272,14 @@ export default function AdminTestimonials() {
           </div>
           )
         })}
-        {visible.length === 0 && (
+        {visible.length === 0 && error && !query && filter === 'all' ? (
+          <div className="col-span-full flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <p className="text-sm text-text-muted">{t('تعذر تحميل التقييمات. تحقق من الاتصال ثم أعد المحاولة.', 'Could not load testimonials. Check your connection and retry.')}</p>
+            <button onClick={loadData} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-primary">
+              {t('إعادة المحاولة', 'Retry')}
+            </button>
+          </div>
+        ) : visible.length === 0 && (
           <div className="col-span-full py-6 text-center text-text-muted">
             <EmptyState
               icon={<MessageSquare size={20} className="text-primary" />}

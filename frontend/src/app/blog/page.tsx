@@ -49,8 +49,12 @@ function BlogContent() {
     if (cat !== 'all') params.category = cat
 
     api.list(params).then((r) => {
+      const tp = r.meta?.totalPages || 1
+      // Deep link to ?page=999 (or a category that shrank): clamp into range
+      // instead of stranding the user on an empty page.
+      if (page > tp) { setPage(tp); return }
       setPosts(Array.isArray(r?.data) ? r.data : [])
-      setTotalPages(r.meta?.totalPages || 1)
+      setTotalPages(tp)
       setTotal(r?.meta?.total ?? 0)
     }).catch((err: any) => setError(err?.message || 'Failed to load')).finally(() => setLoading(false))
   }, [cat, page, nonce])
@@ -136,7 +140,7 @@ function BlogContent() {
             <BookOpen size={24} className="text-primary" aria-hidden="true" />
           </div>
           <p className="text-lg font-medium text-text-muted">{t('لا توجد مقالات هنا', 'No posts here')}</p>
-          <button onClick={() => setCat('all')} className="mt-3 rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+          <button onClick={() => { setCat('all'); setPage(1) }} className="mt-3 rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
             {t('عرض الكل', 'View all posts')}
           </button>
         </div>

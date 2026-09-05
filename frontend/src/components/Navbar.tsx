@@ -15,7 +15,7 @@ const links = [
 ]
 
 export function Navbar() {
-  const { locale, setLocale, t } = useLocale()
+  const { locale, setLocale, t, dir } = useLocale()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -75,7 +75,9 @@ export function Navbar() {
     >
       {t('تخطَّ إلى المحتوى', 'Skip to content')}
     </a>
-    <nav aria-label={t('التنقل الرئيسي', 'Primary')} className={`site-nav sticky top-0 z-50 transition-all duration-300 motion-reduce:transition-none ${
+    {/* Explicit dir: link order must be Home-first-from-right in Arabic even if
+        the document dir hasn't applied yet (hydration, cached HTML). */}
+    <nav dir={dir} aria-label={t('التنقل الرئيسي', 'Primary')} className={`site-nav sticky top-0 z-50 transition-all duration-300 motion-reduce:transition-none ${
       scrolled
         ? 'glass border-b border-border/50 shadow-sm'
         : 'bg-transparent'

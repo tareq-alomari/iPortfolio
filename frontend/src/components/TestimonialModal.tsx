@@ -26,9 +26,20 @@ export function TestimonialModal({ isOpen, onClose }: Props) {
 
   // Escape to close, overlay click handled below, scroll lock, initial focus,
   // focus trap, and focus return.
+  const resetForm = () => {
+    setSuccess(false)
+    setFormError('')
+    setName('')
+    setPosition('')
+    setContent('')
+    setRating(5)
+  }
+
   useEffect(() => {
     if (!isOpen) return
-    setFormError('')
+    // Reopening always starts fresh: without this, closing the thank-you
+    // screen early leaves a stale success view and a bricked form.
+    resetForm()
     const trigger = document.activeElement as HTMLElement | null
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { onClose(); return }
@@ -79,11 +90,7 @@ export function TestimonialModal({ isOpen, onClose }: Props) {
       setSuccess(true)
       timer.current = window.setTimeout(() => {
         onClose()
-        setSuccess(false)
-        setName('')
-        setPosition('')
-        setContent('')
-        setRating(5)
+        resetForm()
       }, 3000)
     } catch (err: any) {
       setFormError(err?.message || t('حدث خطأ، حاول مرة أخرى', 'Something went wrong, please try again'))
@@ -108,7 +115,7 @@ export function TestimonialModal({ isOpen, onClose }: Props) {
         </button>
 
         {success ? (
-          <div className="p-8 text-center">
+          <div role="status" className="p-8 text-center">
             <CheckCircle size={64} aria-hidden="true" className="mx-auto mb-4 text-success animate-float motion-reduce:animate-none" />
             <h3 className="mb-2 text-2xl font-bold">{t('شكراً لك!', 'Thank You!')}</h3>
             <p className="text-text-muted">

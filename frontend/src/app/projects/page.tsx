@@ -72,8 +72,12 @@ function ProjectsContent() {
     const params: Record<string, string> = { limit: '6', page: page.toString() }
     if (cat !== 'all') params.category = cat
     api.list(params).then((r) => {
+      const tp = r.meta?.totalPages || 1
+      // Deep link to ?page=999 (or a category that shrank): clamp into range
+      // instead of stranding the user on an empty page.
+      if (page > tp) { setPage(tp); return }
       setList(Array.isArray(r?.data) ? r.data : [])
-      setTotalPages(r.meta?.totalPages || 1)
+      setTotalPages(tp)
       setTotal(r?.meta?.total ?? 0)
     }).catch((err: any) => setError(err?.message || 'Failed to load')).finally(() => setLoading(false))
   }, [cat, page, nonce])
@@ -198,7 +202,7 @@ function ProjectsContent() {
           <p className="text-lg font-medium text-text-muted">
             {t('لا توجد مشاريع في هذا التصنيف', 'No projects in this category')}
           </p>
-          <button onClick={() => setCat('all')} className="mt-3 rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+          <button onClick={() => { setCat('all'); setPage(1) }} className="mt-3 rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
             {t('عرض الكل', 'View all projects')}
           </button>
         </div>

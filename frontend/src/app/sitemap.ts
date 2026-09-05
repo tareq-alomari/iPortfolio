@@ -22,8 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   try {
-    // Fetch projects
-    const projectsRes = await fetch(`${API_URL}/projects?limit=100`)
+    // Timeouts: a slow backend must delay the sitemap, never hang it.
+    const projectsRes = await fetch(`${API_URL}/projects?limit=100`, { signal: AbortSignal.timeout(10000) })
     if (projectsRes.ok) {
       const projectsData = await projectsRes.json()
       const list = Array.isArray(projectsData?.data) ? projectsData.data : []
@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     // Fetch blog posts
-    const blogRes = await fetch(`${API_URL}/blog?published=true&limit=100`)
+    const blogRes = await fetch(`${API_URL}/blog?published=true&limit=100`, { signal: AbortSignal.timeout(10000) })
     if (blogRes.ok) {
       const blogData = await blogRes.json()
       const list = Array.isArray(blogData?.data) ? blogData.data : []

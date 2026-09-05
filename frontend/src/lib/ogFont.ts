@@ -12,31 +12,30 @@ export interface OgFont {
 
 let cache: Promise<OgFont[]> | null = null
 
+async function fetchFont(url: string): Promise<ArrayBuffer> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  if (!res.ok) throw new Error('font fetch failed')
+  return res.arrayBuffer()
+}
+
+// Never rejects: a degraded OG image (fallback font) beats a 500 that breaks
+// every link preview when GitHub is slow or blocked.
 export function loadArabicFonts(): Promise<OgFont[]> {
   if (!cache) {
     cache = (async () => {
-      const [bold, regular] = await Promise.all([
-        fetch(
-          'https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Bold.ttf'
-        ).then((r) => {
-          if (!r.ok) throw new Error('font fetch failed')
-          return r.arrayBuffer()
-        }),
-        fetch(
-          'https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Regular.ttf'
-        ).then((r) => {
-          if (!r.ok) throw new Error('font fetch failed')
-          return r.arrayBuffer()
-        }),
-      ])
-      return [
-        { name: 'Tajawal', data: bold, weight: 800, style: 'normal' },
-        { name: 'Tajawal', data: regular, weight: 400, style: 'normal' },
-      ]
+      try {
+        const [bold, regular] = await Promise.all([
+          fetchFont('https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Bold.ttf'),
+          fetchFont('https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Regular.ttf'),
+        ])
+        return [
+          { name: 'Tajawal', data: bold, weight: 800, style: 'normal' },
+          { name: 'Tajawal', data: regular, weight: 400, style: 'normal' },
+        ]
+      } catch {
+        return []
+      }
     })()
-    cache.catch(() => {
-      cache = null
-    })
   }
   return cache
 }
