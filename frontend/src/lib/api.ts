@@ -141,6 +141,26 @@ export const analytics = {
     }),
 }
 
+/** Canonical public site URL (no trailing slash). */
+export function siteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com'
+  return raw.replace(/\/$/, '')
+}
+
+/**
+ * Absolute URL for crawlers (OG/Twitter REQUIRE absolute http(s) URLs).
+ * - absolute http(s) → as-is
+ * - `/uploads/*` → backend host (served by the API)
+ * - everything else local (`/images/*`) → frontend site host
+ */
+export function absoluteSiteUrl(src?: string | null): string | undefined {
+  if (!src) return undefined
+  if (/^https?:\/\//i.test(src)) return src
+  if (src.startsWith('/uploads')) return `${API_BASE}${src}`
+  if (src.startsWith('/')) return `${siteUrl()}${src}`
+  return undefined
+}
+
 export function scrollToTopSmooth() {
   if (typeof window === 'undefined') return
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches

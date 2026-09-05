@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import ChatWidget from '@/components/ChatWidget'
+import { InstallPrompt } from '@/components/InstallPrompt'
 import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { analytics } from '@/lib/api'
 
@@ -25,6 +26,13 @@ export function ClientLayout({ children }: { children: ReactNode }) {
     try {
       if (navigator.language?.startsWith('en')) setInitialLocale('en')
     } catch { /* ignore */ }
+  }, [])
+
+  // Register the service worker in production only (never in dev/HMR).
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return
+    if (!('serviceWorker' in navigator)) return
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
   }, [])
 
   // First-party pageview tracking: public pages only, skipped for DNT users.
@@ -52,6 +60,7 @@ export function ClientLayout({ children }: { children: ReactNode }) {
         <main id="main-content" className="flex-1">{children}</main>
         {!isAdmin && <Footer />}
         {!isAdmin && <ChatWidget />}
+        {!isAdmin && <InstallPrompt />}
       </LocaleProvider>
     </ErrorBoundary>
   )

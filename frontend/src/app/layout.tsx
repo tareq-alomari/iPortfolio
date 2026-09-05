@@ -10,17 +10,26 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 // NOTE: intentionally no `force-dynamic` — static shells prerender; admin and
 // data-driven UI fetch client-side, slug metadata revalidates hourly.
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'https://tareq-frontend.onrender.com'
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://tareq-frontend.onrender.com'),
+  metadataBase: new URL(SITE),
   title: {
     default: "طارق العمري - مهندس برمجيات | Tareq Al-Omari",
     template: "%s | طارق العمري",
   },
   description: "الموقع الشخصي لطارق العمري، مهندس برمجيات يمني متخصص في تطوير الأنظمة الخلفية (Backend) وتطبيقات الويب الحديثة. استعرض المشاريع، المدونة، والمهارات.",
   keywords: ["طارق العمري", "Tareq Al-Omari", "مهندس برمجيات", "backend developer", "مطور واجهات خلفية", "Yemen developer", "مبرمج يمني", "Python", "Node.js", ".NET", "PostgreSQL"],
-  authors: [{ name: "Tareq Al-Omari", url: "https://tareq-frontend.onrender.com" }],
+  authors: [{ name: "Tareq Al-Omari", url: SITE }],
   creator: "Tareq Al-Omari",
   publisher: "Tareq Al-Omari",
+  applicationName: "طارق العمري",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "طارق العمري",
+  },
+  alternates: { canonical: SITE },
   openGraph: {
     type: "website",
     locale: "ar_AR",
@@ -28,12 +37,14 @@ export const metadata: Metadata = {
     siteName: "طارق العمري",
     title: "طارق العمري - مهندس برمجيات",
     description: "مهندس برمجيات متخصص في تطوير الأنظمة الخلفية وتطبيقات الويب الحديثة",
-    url: "https://tareq-frontend.onrender.com",
+    url: SITE,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "طارق العمري - مهندس برمجيات" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "طارق العمري - مهندس برمجيات",
     description: "مهندس برمجيات متخصص في تطوير الأنظمة الخلفية وتطبيقات الويب الحديثة",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -46,6 +57,11 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
+  icons: { icon: "/icon", apple: "/apple-icon" },
 }
 
 export default function RootLayout({
@@ -72,7 +88,7 @@ export default function RootLayout({
               familyName: "Al-Omari",
               jobTitle: "Backend Software Engineer",
               alumniOf: "University of Ibb",
-              url: "https://tareq-frontend.onrender.com",
+              url: SITE,
               sameAs: [
                 "https://github.com/tareq-alomari",
                 "https://linkedin.com/in/tareq-al-omari-29a6b325a/",

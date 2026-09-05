@@ -8,6 +8,7 @@ import { useLocale } from '@/context/LocaleContext'
 import { blog as api, resolveImage } from '@/lib/api'
 import type { BlogPost } from '@/lib/types'
 import { ArrowLeft, ArrowRight, Calendar, Tag, BookOpen, User } from 'lucide-react'
+import { ShareButtons } from '@/components/ShareButtons'
 import ReactMarkdown from 'react-markdown'
 
 export default function BlogPostPage() {
@@ -133,6 +134,14 @@ export default function BlogPostPage() {
           {t('لا يوجد محتوى لهذا المقال بعد', 'This post has no content yet')}
         </p>
       )}
+
+      {/* Share */}
+      <div className="mt-10 border-t border-border pt-6">
+        <ShareButtons
+          title={locale === 'ar' ? post.title_ar : post.title_en}
+          text={locale === 'ar' ? (post.excerpt_ar || '') : (post.excerpt_en || '')}
+        />
+      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

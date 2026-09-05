@@ -8,6 +8,7 @@ import { useLocale } from '@/context/LocaleContext'
 import { projects as api, resolveImage, categoryLabel } from '@/lib/api'
 import type { Project } from '@/lib/types'
 import { ArrowLeft, ArrowRight, ExternalLink, Calendar, Clock, User, Building, CheckCircle2 } from 'lucide-react'
+import { ShareButtons } from '@/components/ShareButtons'
 
 export default function ProjectDetailPage() {
   const { locale, t } = useLocale()
@@ -172,6 +173,14 @@ export default function ProjectDetailPage() {
             <ExternalLink size={18} /> {t('عرض مباشر', 'Live Demo')}
           </a>
         )}
+      </div>
+
+      {/* Share */}
+      <div className="mb-10">
+        <ShareButtons
+          title={locale === 'ar' ? project.title_ar : project.title_en}
+          text={locale === 'ar' ? (project.brief_ar || '') : (project.brief_en || '')}
+        />
       </div>
 
       {/* Description */}

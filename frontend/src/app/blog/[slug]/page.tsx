@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
 import ClientPage from './ClientPage'
-import { resolveImage } from '@/lib/api'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com').replace(/\/$/, '')
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -10,20 +10,23 @@ type Props = {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
+  const url = `${SITE}/blog/${encodeURIComponent(params.slug)}`
   try {
     const res = await fetch(`${API_URL}/blog/${encodeURIComponent(params.slug)}`, { next: { revalidate: 3600 } })
     if (!res.ok) return { title: 'مستند غير موجود | Not Found' }
 
     const post = await res.json()
-    const cover = resolveImage(post.cover_image)
-    const absoluteCover = cover && !/^https?:\/\//i.test(cover) ? `${API_URL.replace(/\/api$/, '')}${cover}` : cover
+    // Note: the branded PNG comes from ./opengraph-image (convention-based);
+    // SVG covers are not used here because chat apps can't render SVG unfurls.
     return {
       title: `${post.title_ar} | ${post.title_en}`,
       description: post.excerpt_ar || post.excerpt_en,
+      alternates: { canonical: url },
       openGraph: {
         title: post.title_ar,
         description: post.excerpt_ar,
-        images: absoluteCover ? [{ url: absoluteCover }] : [],
+        url,
+        locale: 'ar_AR',
         type: 'article',
         publishedTime: post.published_at,
       },
@@ -31,7 +34,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
         card: 'summary_large_image',
         title: post.title_ar,
         description: post.excerpt_ar,
-        images: absoluteCover ? [absoluteCover] : [],
       }
     }
   } catch {
