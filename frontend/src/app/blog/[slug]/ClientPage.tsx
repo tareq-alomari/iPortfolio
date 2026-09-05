@@ -117,9 +117,13 @@ export default function BlogPostPage() {
         </div>
       </header>
 
-      {post.cover_image && (
+      {post.cover_image ? (
         <div className="mb-8 overflow-hidden rounded-xl border border-border">
           <Image src={resolveImage(post.cover_image)!} alt={locale === 'ar' ? post.title_ar : post.title_en} width={800} height={400} sizes="(max-width: 768px) 100vw, 768px" className="w-full object-cover transition-transform duration-500 hover:scale-105 motion-reduce:transition-none" />
+        </div>
+      ) : (
+        <div className="mb-8 flex h-48 items-center justify-center rounded-xl border border-border bg-surface-alt" aria-hidden="true">
+          <BookOpen size={40} className="text-primary/20" />
         </div>
       )}
 

@@ -147,6 +147,14 @@ module.exports = async function migrate() {
     await db.query(`CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at)`);
     await db.query(`CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read)`);
 
+    // Backfill (one-time effect, idempotent): rows seeded before blog covers
+    // existed carry cover_image=NULL and the idempotent seed never revisits
+    // them — leaving production articles permanently imageless. Only NULL rows
+    // are touched, so admin-set covers are never overwritten.
+    await db.query(
+      `UPDATE blog_posts SET cover_image = '/images/blog/' || slug || '.svg' WHERE cover_image IS NULL`
+    );
+
     console.log('Tables created. Now seeding defaults...');
 
     await db.query(`INSERT INTO settings (key, value) VALUES
