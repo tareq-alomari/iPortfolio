@@ -13,6 +13,7 @@ app.use('/api/auth', require('../routes/auth'));
 app.use('/api/projects', require('../routes/projects'));
 app.use('/api/blog', require('../routes/blog'));
 app.use('/api/messages', require('../routes/messages'));
+app.use('/api/contact-log', require('../routes/contactLog'));
 app.use('/api/skills', require('../routes/skills'));
 app.use('/api/settings', require('../routes/settings'));
 app.use('/api/upload', require('../routes/upload'));
@@ -323,6 +324,35 @@ describe('PUT /api/messages/:id/read', () => {
   });
 });
 
+describe('PUT /api/messages/:id/replied', () => {
+  it('marks message as replied', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .put('/api/messages/m1/replied')
+      .set('Authorization', `Bearer ${validToken}`)
+      .send({ replied: true });
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe('Marked as replied');
+  });
+
+  it('unmarks message as replied', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .put('/api/messages/m1/replied')
+      .set('Authorization', `Bearer ${validToken}`)
+      .send({ replied: false });
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe('Marked as not replied');
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app)
+      .put('/api/messages/m1/replied')
+      .send({ replied: true });
+    expect(res.status).toBe(401);
+  });
+});
+
 describe('DELETE /api/messages/:id', () => {
   it('deletes message', async () => {
     db.query.mockResolvedValue({ rows: [] });
@@ -330,6 +360,38 @@ describe('DELETE /api/messages/:id', () => {
       .delete('/api/messages/m1')
       .set('Authorization', `Bearer ${validToken}`);
     expect(res.status).toBe(200);
+  });
+});
+
+describe('GET /api/contact-log', () => {
+  it('returns logs when authenticated', async () => {
+    db.query.mockResolvedValue({ rows: [{ id: 'c1', ip_address: '1.2.3.4' }] });
+    const res = await request(app)
+      .get('/api/contact-log')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app).get('/api/contact-log');
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('DELETE /api/contact-log', () => {
+  it('clears the log when authenticated', async () => {
+    db.query.mockResolvedValue({ rows: [], rowCount: 7 });
+    const res = await request(app)
+      .delete('/api/contact-log')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.deleted).toBe(7);
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app).delete('/api/contact-log');
+    expect(res.status).toBe(401);
   });
 });
 
@@ -399,6 +461,30 @@ describe('PUT /api/settings', () => {
       .set('Authorization', `Bearer ${validToken}`)
       .send({ key: 'site_title', value: 'My Portfolio' });
     expect(res.status).toBe(200);
+  });
+});
+
+describe('DELETE /api/settings/:key', () => {
+  it('deletes setting when authenticated', async () => {
+    db.query.mockResolvedValue({ rows: [{ key: 'old_key' }] });
+    const res = await request(app)
+      .delete('/api/settings/old_key')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe('Setting deleted');
+  });
+
+  it('returns 404 for missing key', async () => {
+    db.query.mockResolvedValue({ rows: [] });
+    const res = await request(app)
+      .delete('/api/settings/nope')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(res.status).toBe(404);
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app).delete('/api/settings/old_key');
+    expect(res.status).toBe(401);
   });
 });
 

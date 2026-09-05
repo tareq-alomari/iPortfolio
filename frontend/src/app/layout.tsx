@@ -7,7 +7,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700", "800"], variable: "--font-tajawal" })
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
-export const dynamic = 'force-dynamic'
+// NOTE: intentionally no `force-dynamic` — static shells prerender; admin and
+// data-driven UI fetch client-side, slug metadata revalidates hourly.
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://tareq-frontend.onrender.com'),
@@ -51,8 +52,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`dark ${inter.variable} ${tajawal.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" className={`${inter.variable} ${tajawal.variable} ${jetbrainsMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
+        {/* Apply stored theme before paint to avoid a light/dark flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})()`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -68,7 +75,7 @@ export default function RootLayout({
               url: "https://tareq-frontend.onrender.com",
               sameAs: [
                 "https://github.com/tareq-alomari",
-                "https://linkedin.com/in/tareq-alomari",
+                "https://linkedin.com/in/tareq-al-omari-29a6b325a/",
               ],
               knowsAbout: ["Backend Development", "Python", "Node.js", ".NET", "PostgreSQL", "Docker", "REST APIs"],
             }),

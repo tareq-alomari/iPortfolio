@@ -18,8 +18,13 @@ const LocaleContext = createContext<LocaleContextType>({
   dir: 'rtl',
 })
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>('ar')
+export function LocaleProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? 'ar')
+
+  const setLocale = (l: Locale) => {
+    setLocaleState(l)
+    try { localStorage.setItem('locale', l) } catch { /* private mode */ }
+  }
 
   useEffect(() => {
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'

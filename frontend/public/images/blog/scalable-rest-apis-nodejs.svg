@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#312e81"/>
+      <stop offset="0.55" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#06b6d4"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="2" fill="#ffffff" opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#dots)"/>
+  <circle cx="680" cy="80" r="140" fill="#ffffff" opacity="0.08"/>
+  <circle cx="120" cy="380" r="100" fill="#000000" opacity="0.15"/>
+  <text x="64" y="200" font-family="monospace" font-size="30" font-weight="bold" fill="#ffffff" opacity="0.85">GET /api/v1</text>
+  <text x="64" y="280" font-family="sans-serif" font-size="56" font-weight="800" fill="#ffffff">Scalable REST APIs</text>
+  <text x="64" y="330" font-family="sans-serif" font-size="26" fill="#e0e7ff">Node.js · Express · Backend</text>
+  <rect x="64" y="360" width="180" height="8" rx="4" fill="#22d3ee"/>
+</svg>

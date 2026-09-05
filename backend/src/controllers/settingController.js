@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { AppError } = require('../middleware/errorHandler');
 
 exports.getAll = async (req, res, next) => {
   try {
@@ -19,6 +20,16 @@ exports.update = async (req, res, next) => {
       [key, JSON.stringify(value)]
     );
     res.json({ key, value });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.remove = async (req, res, next) => {
+  try {
+    const result = await db.query('DELETE FROM settings WHERE key = $1 RETURNING key', [req.params.key]);
+    if (result.rows.length === 0) return next(new AppError('Setting not found', 404));
+    res.json({ message: 'Setting deleted' });
   } catch (err) {
     next(err);
   }

@@ -5,9 +5,9 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLocale } from '@/context/LocaleContext'
-import { blog as api } from '@/lib/api'
+import { blog as api, resolveImage } from '@/lib/api'
 import type { BlogPost } from '@/lib/types'
-import { ArrowLeft, Calendar, Tag, BookOpen, Clock, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Calendar, Tag, BookOpen, User } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
 export default function BlogPostPage() {
@@ -15,19 +15,45 @@ export default function BlogPostPage() {
   const { slug } = useParams()
   const [post, setPost] = useState<BlogPost | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     if (!slug) return
-    api.get(slug as string).then(setPost).catch(console.error).finally(() => setLoading(false))
+    setLoading(true)
+    setLoadError('')
+    api.get(slug as string)
+      .then(setPost)
+      .catch((err: any) => {
+        if (err?.status === 404) setPost(null)
+        else setLoadError(err?.message || 'Failed to load')
+      })
+      .finally(() => setLoading(false))
   }, [slug])
 
   if (loading) return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <div className="animate-pulse space-y-6">
-        <div className="h-6 w-32 rounded bg-gray-200" />
-        <div className="h-10 w-3/4 rounded bg-gray-200" />
-        <div className="h-4 w-1/2 rounded bg-gray-200" />
-        <div className="h-64 rounded-xl bg-gray-200" />
+      <div className="animate-pulse space-y-6 motion-reduce:animate-none" aria-hidden="true">
+        <div className="h-6 w-32 rounded bg-surface-alt" />
+        <div className="h-10 w-3/4 rounded bg-surface-alt" />
+        <div className="h-4 w-1/2 rounded bg-surface-alt" />
+        <div className="h-64 rounded-xl bg-surface-alt" />
+      </div>
+      <p className="sr-only">{t('جاري التحميل', 'Loading')}</p>
+    </div>
+  )
+
+  if (loadError) return (
+    <div className="mx-auto flex max-w-3xl flex-col items-center justify-center px-4 py-20 text-center">
+      <p role="alert" className="mb-3 text-lg font-medium text-red-600">
+        {t('تعذر تحميل المقال. تحقق من الاتصال ثم أعد المحاولة.', 'Could not load the post. Check your connection and retry.')}
+      </p>
+      <div className="flex gap-3">
+        <button onClick={() => window.location.reload()} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          {t('إعادة المحاولة', 'Retry')}
+        </button>
+        <Link href="/blog" className="rounded-xl border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+          {t('العودة للمدونة', 'Back to Blog')}
+        </Link>
       </div>
     </div>
   )
@@ -35,19 +61,23 @@ export default function BlogPostPage() {
   if (!post) return (
     <div className="flex flex-col items-center justify-center py-20">
       <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50">
-        <BookOpen size={24} className="text-primary" />
+        <BookOpen size={24} className="text-primary" aria-hidden="true" />
       </div>
       <p className="text-lg font-medium text-text-muted">{t('المقال غير موجود', 'Post not found')}</p>
-      <Link href="/blog" className="mt-3 text-sm text-primary hover:underline">
+      <Link href="/blog" className="mt-3 rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
         {t('العودة للمدونة', 'Back to Blog')}
       </Link>
     </div>
   )
 
+  const body = locale === 'ar' ? (post.content_ar || post.content_en || '') : (post.content_en || post.content_ar || '')
+
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/blog" className="group mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-text-muted transition-colors hover:text-primary">
-        <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+      <Link href="/blog" className="group mb-8 inline-flex items-center gap-1.5 rounded text-sm font-medium text-text-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+        {locale === 'ar'
+          ? <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+          : <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />}
         {t('العودة للمدونة', 'Back to Blog')}
       </Link>
 
@@ -59,10 +89,10 @@ export default function BlogPostPage() {
         
         <div className="relative z-10 animate-fade-in-up">
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            {post.tags?.map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
-                <Tag size={12} className="text-pink-200" />
-                {t}
+            {post.tags?.map((tag, i) => (
+              <span key={`${tag}-${i}`} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                <Tag size={12} className="text-pink-200" aria-hidden="true" />
+                {tag}
               </span>
             ))}
           </div>
@@ -75,7 +105,7 @@ export default function BlogPostPage() {
             {post.published_at && (
               <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
                 <Calendar size={14} className="text-pink-200" />
-                {new Date(post.published_at).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US')}
+                {new Date(post.published_at).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </span>
             )}
             <span className="flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 backdrop-blur-sm border border-white/10">
@@ -88,15 +118,21 @@ export default function BlogPostPage() {
 
       {post.cover_image && (
         <div className="mb-8 overflow-hidden rounded-xl border border-border">
-          <Image src={post.cover_image} alt={post.title_en} width={800} height={400} className="w-full object-cover transition-transform duration-500 hover:scale-105" />
+          <Image src={resolveImage(post.cover_image)!} alt={locale === 'ar' ? post.title_ar : post.title_en} width={800} height={400} sizes="(max-width: 768px) 100vw, 768px" className="w-full object-cover transition-transform duration-500 hover:scale-105 motion-reduce:transition-none" />
         </div>
       )}
 
-      <div className="prose max-w-none dark:prose-invert">
-        <ReactMarkdown>
-          {locale === 'ar' ? (post.content_ar || '') : (post.content_en || '')}
-        </ReactMarkdown>
-      </div>
+      {body ? (
+        <div className="prose max-w-none overflow-hidden dark:prose-invert">
+          <ReactMarkdown>
+            {body}
+          </ReactMarkdown>
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border bg-surface-alt px-4 py-10 text-center text-sm text-text-muted">
+          {t('لا يوجد محتوى لهذا المقال بعد', 'This post has no content yet')}
+        </p>
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -104,13 +140,13 @@ export default function BlogPostPage() {
             "@context": "https://schema.org",
             "@type": "Article",
             "headline": locale === 'ar' ? post.title_ar : post.title_en,
-            "image": post.cover_image ? [post.cover_image] : [],
+            "image": resolveImage(post.cover_image) ? [resolveImage(post.cover_image)] : [],
             "datePublished": post.published_at,
             "dateModified": post.updated_at || post.published_at,
             "author": [{
                 "@type": "Person",
                 "name": "Tareq Al-Omari",
-                "url": "https://tareq-frontend.onrender.com"
+                "url": process.env.NEXT_PUBLIC_SITE_URL || "https://tareq-frontend.onrender.com"
               }]
           })
         }}

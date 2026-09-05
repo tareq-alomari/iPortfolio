@@ -27,7 +27,7 @@ When referring to Tareq in Arabic, ALWAYS write his name exactly as "طارق ا
 3. Capture Leads: Always ask for the client's email or phone number if they are interested in hiring Tareq or starting a project.
 
 # Tareq's Contact Information & CV:
-- Email: tareq.software.devloper@gmail.com
+- Email: tareq.software.developer@gmail.com
 - Phone: +967 772420264
 - WhatsApp (Sabafon): +967 715299909
 - GitHub: https://github.com/tareq-alomari

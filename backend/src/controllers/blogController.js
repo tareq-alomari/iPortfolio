@@ -80,9 +80,9 @@ exports.update = async (req, res, next) => {
     }
 
     if (req.body.published === true) {
-      updates.push(`published_at = COALESCE(published_at, NOW())`);
+      updates.push(`published_at = COALESCE(published_at, CURRENT_TIMESTAMP)`);
     }
-    updates.push('updated_at = NOW()');
+    updates.push('updated_at = CURRENT_TIMESTAMP');
 
     params.push(id);
     const result = await db.query(

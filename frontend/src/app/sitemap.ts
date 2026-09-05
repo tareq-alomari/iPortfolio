@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next'
 
-const BASE_URL = 'https://tareq-frontend.onrender.com'
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com'
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
@@ -24,10 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const projectsRes = await fetch(`${API_URL}/projects?limit=100`)
     if (projectsRes.ok) {
       const projectsData = await projectsRes.json()
-      projectsData.data?.forEach((project: any) => {
+      const list = Array.isArray(projectsData?.data) ? projectsData.data : []
+      list.filter((p: any) => p.slug).forEach((project: any) => {
         routes.push({
           url: `${BASE_URL}/projects/${project.slug}`,
-          lastModified: new Date(),
+          lastModified: new Date(project.updated_at || new Date()),
           changeFrequency: 'monthly',
           priority: 0.8,
         })
@@ -38,7 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const blogRes = await fetch(`${API_URL}/blog?published=true&limit=100`)
     if (blogRes.ok) {
       const blogData = await blogRes.json()
-      blogData.data?.forEach((post: any) => {
+      const list = Array.isArray(blogData?.data) ? blogData.data : []
+      list.filter((p: any) => p.slug).forEach((post: any) => {
         routes.push({
           url: `${BASE_URL}/blog/${post.slug}`,
           lastModified: new Date(post.published_at || new Date()),

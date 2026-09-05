@@ -16,7 +16,7 @@ module.exports = async function seed() {
   await db.query(`INSERT INTO settings (key, value) VALUES
     ('site_title', '"\\u0637\\u0627\\u0631\\u0642 \\u0641\\u0636\\u0644 \\u0627\\u0644\\u0639\\u0645\\u0631\\u064a - \\u0645\\u0647\\u0646\\u062f\\u0633 \\u0628\\u0631\\u0645\\u062c\\u064a\\u0627\\u062a"'),
     ('site_description', '"\\u0627\\u0644\\u0645\\u0648\\u0642\\u0639 \\u0627\\u0644\\u0634\\u062e\\u0635\\u064a \\u0644\\u0637\\u0627\\u0631\\u0642 \\u0627\\u0644\\u0639\\u0645\\u0631\\u064a"'),
-    ('email', '"tareq.software.devloper@gmail.com"'),
+    ('email', '"tareq.software.developer@gmail.com"'),
     ('phone', '"+967772420264 / +967715299909"'),
     ('location', '"Yemen - Ibb City"'),
     ('about_text_ar', '"مهندس برمجيات متخصص في برمجة الواجهات الخلفية لتطبيقات الويب والأنظمة، يسعى لتطوير حلول تقنية قابلة للتوسع وعالية الجودة وفق أفضل ممارسات هندسة البرمجيات (تحليل وتصميم النظم، كتابة الكود النظيف)، مع دمج تقنيات الذكاء الاصطناعي في المشاريع التقنية."'),
@@ -93,6 +93,8 @@ module.exports = async function seed() {
     { title_en: 'AI Prompt Engineering CLI Tool', title_ar: 'أداة هندسة الأوامر (AI Prompt Engineering)', slug: 'prompt-engineering-cli', brief_en: 'Command-line tool to guide and optimize prompts for interacting with AI models.', brief_ar: 'أداة هندسة الأوامر لتوجيه وتحسين التخاطب مع نماذج الذكاء الاصطناعي.', tech: ['Python', 'CLI', 'LLMs'], year: 2024, category: 'ai', featured: true, order: 19 },
   ];
 
+  // Seed covers are static assets bundled with the frontend (public/),
+  // so store portable relative paths — never host-bound absolute URLs.
   await db.query('DELETE FROM projects');
   for (const p of projects) {
     const coverImage = `/images/projects/${p.slug}.png`;
@@ -106,6 +108,27 @@ module.exports = async function seed() {
         [p.title_en, p.title_ar, p.slug, p.brief_en, p.brief_ar, 'Solo Developer', JSON.stringify(p.tech), p.year, p.category, p.featured, p.order, coverImage]
       );
     }
+  }
+
+  // === CATEGORIES (must match slugs actually used by projects/blog) ===
+  const categories = [
+    { name_en: 'fullstack', name_ar: 'متكامل', type: 'project' },
+    { name_en: 'ai', name_ar: 'ذكاء اصطناعي', type: 'project' },
+    { name_en: 'mobile', name_ar: 'تطبيقات جوال', type: 'project' },
+    { name_en: 'desktop', name_ar: 'سطح مكتب', type: 'project' },
+    { name_en: 'innovative', name_ar: 'ابتكاري', type: 'project' },
+    { name_en: 'backend', name_ar: 'واجهات خلفية', type: 'project' },
+    { name_en: 'tool', name_ar: 'أدوات', type: 'project' },
+    { name_en: 'other', name_ar: 'أخرى', type: 'project' },
+    { name_en: 'other', name_ar: 'أخرى', type: 'blog' },
+  ];
+
+  await db.query('DELETE FROM categories');
+  for (const c of categories) {
+    await db.query(
+      `INSERT INTO categories (name_en, name_ar, type) VALUES ($1, $2, $3)`,
+      [c.name_en, c.name_ar, c.type]
+    );
   }
 
   // === BLOG POSTS ===
@@ -223,11 +246,12 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
   await db.query('DELETE FROM blog_posts');
   for (const post of blogPosts) {
     await db.query(
-      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
         post.content_en, post.content_ar,
+        `/images/blog/${post.slug}.svg`,
         JSON.stringify(post.tags),
         post.published,
         post.published ? new Date().toISOString() : null,

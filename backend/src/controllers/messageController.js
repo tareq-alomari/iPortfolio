@@ -46,6 +46,16 @@ exports.markAsRead = async (req, res, next) => {
   }
 };
 
+exports.markReplied = async (req, res, next) => {
+  try {
+    const replied = req.body.replied !== undefined ? !!req.body.replied : true;
+    await db.query('UPDATE messages SET replied = $1 WHERE id = $2', [replied, req.params.id]);
+    res.json({ message: replied ? 'Marked as replied' : 'Marked as not replied' });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.exportCsv = async (req, res, next) => {
   try {
     const result = await db.query('SELECT * FROM messages ORDER BY created_at DESC');
