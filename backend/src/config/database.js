@@ -1,57 +1,51 @@
-const sqlite3 = require('sqlite3');
-const { open } = require('sqlite');
-const path = require('path');
+const { Pool } = require('pg');
 
-// Production with a Render Disk: set DB_PATH=/data/database.sqlite (see render.yaml).
-// Without it the DB lives on Render's ephemeral filesystem and is wiped on restart.
-let dbPromise = open({
-  filename: process.env.DB_PATH || path.join(__dirname, '../../../database.sqlite'),
-  driver: sqlite3.Database
-}).then(async (db) => {
-  // Concurrent writers (analytics hits + contact/chat/testimonial writes) would
-  // otherwise throw SQLITE_BUSY 500s under burst traffic.
-  await db.exec('PRAGMA journal_mode = WAL');
-  await db.exec('PRAGMA busy_timeout = 5000');
-  await db.exec('PRAGMA synchronous = NORMAL');
-  return db;
+// PostgreSQL is the single source of truth. NEXT_PUBLIC-style defaults are
+// avoided here: a missing DATABASE_URL must fail loudly, not silently hit a
+// developer's local database in production.
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error('DATABASE_URL is required (postgresql://user:password@host:5432/dbname)');
+}
+
+const pool = new Pool({
+  connectionString,
+  max: Number(process.env.DB_POOL_MAX || 10),
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
 });
 
-module.exports = {
-  query: async (text, params) => {
-    const db = await dbPromise;
-    const sqliteText = text.replace(/\$\d+/g, '?');
-    
-    const sqliteParams = (params || []).map(p => {
-      if (typeof p === 'boolean') return p ? 1 : 0;
-      if (typeof p === 'object' && p !== null && !(p instanceof Date)) return JSON.stringify(p);
-      return p;
-    });
+pool.on('error', (err) => {
+  // An idle client error must not take down the process silently.
+  console.error('Unexpected PostgreSQL pool error:', err.message);
+});
 
-    if (sqliteText.trim().match(/^(SELECT|WITH|PRAGMA)/i) || sqliteText.includes('RETURNING')) {
-      const rows = await db.all(sqliteText, sqliteParams);
-      // Auto-parse known JSON and Boolean fields that act differently in SQLite
-      const jsonFields = ['tech_stack', 'tags', 'value'];
-      const boolFields = ['featured', 'published', 'is_read', 'replied'];
-      
-      rows.forEach(row => {
-        jsonFields.forEach(field => {
-          if (typeof row[field] === 'string') {
-            try { row[field] = JSON.parse(row[field]); } catch (e) {}
-          }
-        });
-        boolFields.forEach(field => {
-          if (row[field] !== undefined) {
-            row[field] = Boolean(row[field]);
-          }
-        });
-      });
-      return { rows, rowCount: rows.length };
-    } else {
-      const result = await db.run(sqliteText, sqliteParams);
-      return { rows: [], rowCount: result.changes };
-    }
+// The legacy SQLite layer used to parse these fields. Keep the same shape so
+// controllers, routes and tests do not need to change.
+const JSON_FIELDS = new Set(['tech_stack', 'tags', 'value']);
+const BOOL_FIELDS = new Set(['featured', 'published', 'is_read', 'replied']);
+
+function coerceRows(rows) {
+  return (rows || []).map((row) => {
+    const out = { ...row };
+    JSON_FIELDS.forEach((field) => {
+      if (typeof out[field] === 'string') {
+        try { out[field] = JSON.parse(out[field]); } catch (e) { /* leave as text */ }
+      }
+    });
+    BOOL_FIELDS.forEach((field) => {
+      if (out[field] !== undefined && out[field] !== null) out[field] = Boolean(out[field]);
+    });
+    return out;
+  });
+}
+
+module.exports = {
+  // pg accepts $1 placeholders natively — no translation layer needed.
+  query: async (text, params) => {
+    const result = await pool.query(text, params);
+    return { rows: coerceRows(result.rows), rowCount: result.rowCount };
   },
-  pool: {
-    query: async (text, params) => module.exports.query(text, params)
-  }
+  pool,
+  end: () => pool.end(),
 };

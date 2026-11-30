@@ -2,8 +2,9 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ClientPage from './ClientPage'
 import { absoluteSiteUrl } from '@/lib/api'
+import { SERVER_API_URL } from '@/lib/server-api'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+const API_URL = SERVER_API_URL
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com').replace(/\/$/, '')
 
 type Props = {

@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next'
+import { SERVER_API_URL } from '@/lib/server-api'
 
 const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com').replace(/\/$/, '')
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+const API_URL = SERVER_API_URL
 
 export const revalidate = 3600
 

@@ -70,7 +70,7 @@ exports.track = async (req, res, next) => {
     // Lazy retention: prune on ~2% of writes instead of every pageview —
     // per-request DELETE was the main writer-contention source under burst.
     if (Math.random() < 0.02) {
-      await db.query(`DELETE FROM analytics_events WHERE created_at < datetime('now', '-${RETENTION_DAYS} days')`);
+      await db.query(`DELETE FROM analytics_events WHERE created_at < NOW() - INTERVAL '${RETENTION_DAYS} days'`);
     }
     res.status(201).json({ status: 'success', data: { tracked: true } });
   } catch (err) {
@@ -94,7 +94,7 @@ exports.summary = async (req, res, next) => {
       return res.json({ status: 'success', data: summaryCache.data });
     }
 
-    const range = `created_at >= datetime('now', '-${days} days')`;
+    const range = `created_at >= NOW() - INTERVAL '${days} days'`;
 
     const [totals, today, byDay, topPages, topRefs, browsers, devices] = await Promise.all([
       db.query(
@@ -103,11 +103,11 @@ exports.summary = async (req, res, next) => {
       ),
       db.query(
         `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques
-         FROM analytics_events WHERE date(created_at) = date('now')`
+         FROM analytics_events WHERE date(created_at) = CURRENT_DATE`
       ),
       db.query(
         `SELECT date(created_at) AS day, COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques
-         FROM analytics_events WHERE ${range} GROUP BY day ORDER BY day ASC`
+         FROM analytics_events WHERE ${range} GROUP BY date(created_at) ORDER BY day ASC`
       ),
       db.query(
         `SELECT path, COUNT(*) AS views FROM analytics_events

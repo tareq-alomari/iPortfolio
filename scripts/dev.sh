@@ -36,8 +36,14 @@ if [ ! -d "$ROOT/frontend/node_modules" ]; then
   ok "Frontend dependencies installed"
 fi
 
-# ---- Database (SQLite, no external service needed) ----
-info "Using SQLite database (backend/database.sqlite)"
+# ---- Database (PostgreSQL) ----
+# Start it first with `docker compose up -d db`, or point DATABASE_URL at your
+# own PostgreSQL instance. The backend reads DATABASE_URL from backend/.env.
+if [ -z "${DATABASE_URL:-}" ]; then
+  info "DATABASE_URL not exported; backend/.env will be used if present."
+else
+  info "Using PostgreSQL from DATABASE_URL"
+fi
 
 # ---- Migrate & Seed ----
 info "Running migrations..."

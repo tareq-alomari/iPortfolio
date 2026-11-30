@@ -14,10 +14,13 @@ const { errorHandler } = require('./middleware/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Render / any reverse proxy terminates TLS and forwards client IP via X-Forwarded-For.
-// Without this, express-rate-limit sees a single proxy IP for ALL visitors and the
-// global bucket (even a generous one) is exhausted globally -> 429 for everyone.
-app.set('trust proxy', 1);
+// Reverse proxies add hops to X-Forwarded-For. Render terminates TLS once (1 hop);
+// IIS ARR behind Cloudflare adds two (2). Trusting too few hops makes every
+// visitor share one proxy IP -> global rate-limit 429 for everyone.
+const configuredTrustProxy = Number(process.env.TRUST_PROXY);
+app.set('trust proxy', Number.isInteger(configuredTrustProxy) && configuredTrustProxy >= 0
+  ? configuredTrustProxy
+  : 1);
 
 // Fail fast: running production auth without a signing secret would either
 // crash logins or (worse) accept forged tokens. Never boot half-secured.

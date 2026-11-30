@@ -2,10 +2,19 @@
 #  Tareq Al-Omari — Render Deployment Configuration
 #  ═══════════════════════════════════════════════════════════════
 #  📌 Full-Stack Portfolio: Next.js Frontend + Express Backend
-#     Database: SQLite (file-based, no external DB needed)
+#     Database: PostgreSQL (managed by Render)
 # ═══════════════════════════════════════════════════════════════
 
 services:
+  # ── PostgreSQL database ──────────────────────────────────────
+  - type: postgres
+    name: tareq-db
+    databaseName: tareq_portfolio
+    user: tareq
+    envVars:
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+
   # ── Express Backend API ──────────────────────────────────────
   - type: web
     name: tareq-api
@@ -15,25 +24,15 @@ services:
     buildCommand: npm ci && npm run migrate && npm run seed
     startCommand: node src/index.js
     healthCheckPath: /api/health
-    # ── Persistence (CRITICAL, see docs/production-incident-429-postmortem.md) ──
-    # Free-tier filesystem is EPHEMERAL: every redeploy wipes database.sqlite
-    # and uploads/. For real persistence attach a paid Render Disk at /data
-    # (Render dashboard → service → Disks, requires Starter plan or higher),
-    # then uncomment the disk + the two env vars below. Code already honors
-    # DB_PATH (config/database.js) and UPLOAD_DIR (config/paths.js).
-    # disk:
-    #   name: tareq-data
-    #   mountPath: /data
-    #   sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "5000"
-      # - key: DB_PATH
-      #   value: /data/database.sqlite
-      # - key: UPLOAD_DIR
-      #   value: /data/uploads
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tareq-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL
