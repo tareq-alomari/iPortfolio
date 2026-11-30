@@ -37,8 +37,6 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         value: https://tareq-frontend.onrender.com
-      - key: RECAPTCHA_SECRET_KEY
-        sync: false
       - key: GROQ_API_KEY
         sync: false
 
@@ -55,5 +53,5 @@ services:
         value: production
       - key: NEXT_PUBLIC_API_URL
         value: https://tareq-api.onrender.com/api
-      - key: NEXT_PUBLIC_RECAPTCHA_SITE_KEY
-        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://tareq-frontend.onrender.com

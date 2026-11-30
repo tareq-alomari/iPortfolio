@@ -1,14 +1,16 @@
 import { MetadataRoute } from 'next'
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tareq-frontend.onrender.com').replace(/\/$/, '')
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/'],
+        disallow: ['/admin/'],
       },
     ],
-    sitemap: 'https://tareq-frontend.onrender.com/sitemap.xml',
+    sitemap: `${SITE}/sitemap.xml`,
   }
 }

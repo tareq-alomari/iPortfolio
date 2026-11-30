@@ -14,7 +14,11 @@ router.post('/', auth, [
   validate,
 ], asyncHandler(ctrl.create));
 
-router.put('/:id', auth, asyncHandler(ctrl.update));
+router.put('/:id', auth, [
+  body('name').optional().trim().notEmpty().withMessage('Skill name cannot be empty'),
+  body('proficiency').optional().isInt({ min: 1, max: 5 }).withMessage('Proficiency must be 1-5'),
+  validate,
+], asyncHandler(ctrl.update));
 router.delete('/:id', auth, asyncHandler(ctrl.remove));
 
 module.exports = router;

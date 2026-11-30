@@ -22,7 +22,7 @@ router.get('/me', auth, asyncHandler(me));
 
 router.put('/password', auth, [
   body('currentPassword').notEmpty(),
-  body('newPassword').isLength({ min: 6 }),
+  body('newPassword').isLength({ min: 10, max: 128 }).withMessage('New password must be 10-128 characters'),
   validate,
 ], asyncHandler(updatePassword));
 

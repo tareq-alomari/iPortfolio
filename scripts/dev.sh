@@ -36,12 +36,14 @@ if [ ! -d "$ROOT/frontend/node_modules" ]; then
   ok "Frontend dependencies installed"
 fi
 
-# ---- Database Check (PostgreSQL) ----
-info "Checking PostgreSQL database..."
-cd "$ROOT/backend" && node -e "
-  const db = require('./src/config/database');
-  db.query('SELECT 1').then(() => { console.log('ok'); process.exit(0); }).catch(() => process.exit(1));
-" 2>/dev/null && ok "SQLite database accessible"
+# ---- Database (PostgreSQL) ----
+# Start it first with `docker compose up -d db`, or point DATABASE_URL at your
+# own PostgreSQL instance. The backend reads DATABASE_URL from backend/.env.
+if [ -z "${DATABASE_URL:-}" ]; then
+  info "DATABASE_URL not exported; backend/.env will be used if present."
+else
+  info "Using PostgreSQL from DATABASE_URL"
+fi
 
 # ---- Migrate & Seed ----
 info "Running migrations..."

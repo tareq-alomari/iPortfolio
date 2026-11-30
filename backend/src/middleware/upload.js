@@ -1,10 +1,12 @@
 const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const { AppError } = require('./errorHandler');
+const { getUploadDir } = require('../config/paths');
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, process.env.UPLOAD_DIR || 'uploads');
+    cb(null, getUploadDir());
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
@@ -12,14 +14,18 @@ const storage = multer.diskStorage({
   },
 });
 
+// BOTH extension and MIME must allowlist-match (|| let spoofed executables
+// through), and SVG is excluded: it can carry scripts served from our origin.
+const allowedExt = new Set(['.jpeg', '.jpg', '.png', '.gif', '.webp', '.pdf']);
+const allowedMime = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf']);
+
 const fileFilter = (req, file, cb) => {
-  const allowed = /jpeg|jpg|png|gif|webp|svg|pdf/;
-  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-  const mime = allowed.test(file.mimetype);
-  if (ext || mime) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (allowedExt.has(ext) && allowedMime.has(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only images and PDFs are allowed'), false);
+    // AppError carries statusCode so errorHandler answers 400, not 500.
+    cb(new AppError('Only JPG, PNG, GIF, WebP images and PDFs are allowed (max 5MB)', 400), false);
   }
 };
 

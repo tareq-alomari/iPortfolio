@@ -13,4 +13,6 @@ router.put('/', auth, [
   validate,
 ], asyncHandler(ctrl.update));
 
+router.delete('/:key', auth, asyncHandler(ctrl.remove));
+
 module.exports = router;

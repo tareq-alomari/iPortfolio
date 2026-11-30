@@ -14,7 +14,11 @@ const logger = createLogger({
   ],
 });
 
-if (process.env.NODE_ENV !== 'production') {
+// Console in ALL envs: Render captures stdout, not logs/*.log on ephemeral disk.
+// Without this, production logs are invisible in the Render dashboard.
+if (process.env.NODE_ENV === 'production') {
+  logger.add(new transports.Console());
+} else {
   logger.add(new transports.Console({
     format: format.combine(format.colorize(), format.simple()),
   }));

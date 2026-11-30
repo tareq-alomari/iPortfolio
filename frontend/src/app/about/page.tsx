@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLocale } from '@/context/LocaleContext'
-import { settings as api, skills as skillsApi, projects as projectsApi } from '@/lib/api'
+import { settings as api, skills as skillsApi, projects as projectsApi, resolveImage, categoryLabel, resumeUrlFromSettings } from '@/lib/api'
 import type { Settings, Skill, Project } from '@/lib/types'
 import {
   Code2, Database, Cpu, Wrench, Terminal, Download, GraduationCap, MapPin,
-  Mail, Calendar, ExternalLink, Award, BookOpen, Heart, Globe, Server,
-  ArrowLeft, Sparkles, Zap, Layers, Star, Trophy, CheckCircle,
+  Mail, Calendar, ExternalLink, Award, Heart, Globe, Server,
+  ArrowLeft, ArrowRight, Sparkles, Zap, Layers, Star, Trophy, ChevronDown,
 } from 'lucide-react'
 import { AnimatedCounter } from '@/components/AnimatedCounter'
 
@@ -36,10 +36,6 @@ const profLabels: Record<number, { ar: string; en: string }> = {
 
 const profWidth: Record<number, string> = {
   1: 'w-1/5', 2: 'w-2/5', 3: 'w-3/5', 4: 'w-4/5', 5: 'w-full',
-}
-
-const profColor: Record<number, string> = {
-  1: 'bg-gray-300', 2: 'bg-blue-400', 3: 'bg-emerald-400', 4: 'bg-purple-400', 5: 'bg-amber-400',
 }
 
 const timeline = [
@@ -166,17 +162,18 @@ export default function AboutPage() {
   const [skills, setSkills] = useState<Skill[]>([])
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       api.get(),
       skillsApi.list(),
       projectsApi.list({ limit: '6' }),
     ]).then(([s, sk, p]) => {
-      setSettings(s)
-      setSkills(sk)
-      setProjects(p.data)
-    }).catch(console.error).finally(() => setLoading(false))
+      if (s.status === 'fulfilled') setSettings(s.value || {})
+      if (sk.status === 'fulfilled') setSkills(Array.isArray(sk.value) ? sk.value : [])
+      if (p.status === 'fulfilled') setProjects(Array.isArray(p.value?.data) ? p.value.data : [])
+    }).catch(() => {}).finally(() => setLoading(false))
   }, [])
 
   const groups = skills.reduce<Record<string, Skill[]>>((acc, s) => {
@@ -187,14 +184,14 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       {/* ===== HERO ===== */}
-      <section className="relative mb-16 overflow-hidden rounded-3xl bg-white p-8 text-center md:p-16 border border-border shadow-sm">
+      <section className="scroll-reveal relative mb-16 overflow-hidden rounded-3xl bg-surface p-8 text-center md:p-16 border border-border shadow-sm">
         <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
 
         <div className="relative z-10 flex flex-col items-center">
           <div className="mb-6 relative">
             <div className="absolute -inset-2 animate-pulse rounded-full bg-gradient-to-tr from-primary to-secondary blur-md opacity-30" />
             <div className="relative h-32 w-32 md:h-40 md:w-40 overflow-hidden rounded-full border-4 border-white shadow-xl">
-              <Image src="/images/me.jpg" alt="Tareq Al-Omari" width={160} height={160} priority className="h-full w-full object-cover transition-transform duration-500 hover:scale-110" />
+              <Image src="/images/me.jpg" alt={t('طارق العمري', 'Tareq Al-Omari')} width={160} height={160} priority sizes="160px" className="h-full w-full object-cover transition-transform duration-500 hover:scale-110 motion-reduce:transition-none" />
             </div>
           </div>
 
@@ -214,16 +211,16 @@ export default function AboutPage() {
           </p>
 
           <div className="flex flex-wrap justify-center gap-3">
-            <a href="https://www.ibbuniv.edu.ye" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
+            <a href="https://www.ibbuniv.edu.ye" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-surface hover:shadow-md border border-white/40">
               <GraduationCap size={16} className="text-primary" />
               {t('جامعة إب', 'University of Ibb')}
             </a>
-            <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
-              <MapPin size={16} className="text-secondary" />
+            <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm border border-white/40">
+              <MapPin size={16} className="text-secondary" aria-hidden="true" />
               {t('اليمن', 'Yemen')}
             </span>
-            <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-md border border-white/40">
-              <Calendar size={16} className="text-accent" />
+            <span className="inline-flex items-center gap-2 rounded-xl bg-white/60 px-4 py-2 text-sm font-medium text-text backdrop-blur-sm shadow-sm border border-white/40">
+              <Calendar size={16} className="text-accent" aria-hidden="true" />
               2022 - 2026
             </span>
           </div>
@@ -231,24 +228,25 @@ export default function AboutPage() {
       </section>
 
       {/* ===== STATS ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
-            { end: 36, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2 },
-            { end: 30, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Zap },
-            { end: 6, suffix: '+', labelAr: 'شهادة', labelEn: 'Certifications', icon: Trophy },
-            { end: 3, suffix: '+', labelAr: 'سنوات خبرة', labelEn: 'Years Exp.', icon: Star },
+            { end: 36, suffix: '+', labelAr: 'مشروع', labelEn: 'Projects', icon: Code2, color: 'from-blue-500/20 to-cyan-500/5' },
+            { end: 30, suffix: '+', labelAr: 'مهارة تقنية', labelEn: 'Technologies', icon: Zap, color: 'from-sky-500/20 to-cyan-500/5' },
+            { end: 6, suffix: '+', labelAr: 'شهادة', labelEn: 'Certifications', icon: Trophy, color: 'from-amber-500/20 to-yellow-500/5' },
+            { end: 3, suffix: '+', labelAr: 'سنوات خبرة', labelEn: 'Years Exp.', icon: Star, color: 'from-green-500/20 to-emerald-500/5' },
           ].map((s) => {
             const Icon = s.icon
             return (
-              <div key={s.labelEn} className="rounded-xl border border-border bg-white p-5 text-center transition-all hover:border-primary/50 hover:shadow-md">
-                <div className="mx-auto mb-2 inline-flex rounded-lg bg-primary-50 p-2 text-primary">
-                  <Icon size={20} />
+              <div key={s.labelEn} className="group relative overflow-hidden rounded-xl border border-border bg-surface p-5 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl motion-reduce:transition-none">
+                <div className={`absolute inset-0 bg-gradient-to-br ${s.color} opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none`} aria-hidden="true" />
+                <div className="relative z-10 mx-auto mb-2 inline-flex rounded-xl bg-primary-50 p-2.5 text-primary transition-all group-hover:scale-110 group-hover:bg-primary group-hover:text-white motion-reduce:transition-none">
+                  <Icon size={20} aria-hidden="true" />
                 </div>
-                <p className="text-2xl font-bold sm:text-3xl">
+                <p className="relative z-10 text-2xl font-extrabold tracking-tight sm:text-3xl">
                   <AnimatedCounter end={s.end} suffix={s.suffix} />
                 </p>
-                <p className="text-xs text-text-muted sm:text-sm">{t(s.labelAr, s.labelEn)}</p>
+                <p className="relative z-10 mt-1 text-xs font-medium uppercase tracking-wider text-text-muted sm:text-sm">{t(s.labelAr, s.labelEn)}</p>
               </div>
             )
           })}
@@ -256,7 +254,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== DETAILED BIO ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="grid gap-8 md:grid-cols-5">
           <div className="md:col-span-3">
             <div className="rounded-xl border border-border bg-surface-alt p-6 md:p-8">
@@ -293,7 +291,7 @@ export default function AboutPage() {
 
           <div className="md:col-span-2">
             <div className="space-y-4">
-              <div className="rounded-xl border border-border bg-white p-5">
+              <div className="rounded-xl border border-border bg-surface p-5">
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-text-muted">
                   {t('معلومات سريعة', 'Quick Info')}
                 </h3>
@@ -301,22 +299,22 @@ export default function AboutPage() {
                   {[
                     { labelAr: 'الاسم', labelEn: 'Name', value: 'Tareq Al-Omari' },
                     { labelAr: 'الجامعة', labelEn: 'University', valueAr: 'جامعة إب', valueEn: 'Univ. of Ibb' },
-                    { labelAr: 'التخصص', labelEn: 'Major', value: 'CS' },
+                    { labelAr: 'التخصص', labelEn: 'Major', valueAr: 'علوم الحاسوب', valueEn: 'Computer Science' },
                     { labelAr: 'الخبرة', labelEn: 'Experience', valueAr: '3+ سنوات', valueEn: '3+ Years' },
                   ].map((item) => (
                     <div key={item.labelEn} className="flex items-center justify-between text-sm">
                       <span className="text-text-muted">{t(item.labelAr, item.labelEn)}</span>
-                      <span className="font-medium">{item.value || t(item.valueAr!, item.valueEn!)}</span>
+                      <span className="font-medium">{item.value || t(item.valueAr ?? '', item.valueEn ?? '')}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               <a
-                href="https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf"
+                href={resumeUrlFromSettings(settings)}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center justify-between rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md"
+                className="group flex items-center justify-between rounded-xl border border-border bg-surface p-5 transition-all hover:border-primary/50 hover:shadow-md"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-50 p-2.5 text-primary">
@@ -332,20 +330,22 @@ export default function AboutPage() {
 
               <Link
                 href="/contact"
-                className="group flex items-center justify-between rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md"
+                className="group flex items-center justify-between rounded-xl border border-border bg-surface p-5 transition-all hover:border-primary/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <div className="flex items-center gap-3">
                   <div className="rounded-lg bg-primary-50 p-2.5 text-primary">
-                    <Mail size={18} />
+                    <Mail size={18} aria-hidden="true" />
                   </div>
                   <div>
                     <p className="text-sm font-semibold">{t('تواصل معي', 'Contact Me')}</p>
                     <p className="text-xs text-text-muted">
-                      {locale === 'ar' ? 'أرسل رسالة مباشرة' : 'Send a direct message'}
+                      {t('أرسل رسالة مباشرة', 'Send a direct message')}
                     </p>
                   </div>
                 </div>
-                <ExternalLink size={16} className="text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-primary" />
+                {locale === 'ar'
+                  ? <ArrowLeft size={16} className="text-text-muted transition-transform group-hover:-translate-x-1 group-hover:text-primary" aria-hidden="true" />
+                  : <ArrowRight size={16} className="text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />}
               </Link>
             </div>
           </div>
@@ -353,7 +353,7 @@ export default function AboutPage() {
       </section>
 
       {/* ===== SKILLS WITH PROFICIENCY BARS ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('المهارات التقنية', 'Technical Skills')}</h2>
           <p className="mt-1 text-text-muted">
@@ -365,7 +365,7 @@ export default function AboutPage() {
             const Icon = catIcons[cat] || Code2
             const labels = catLabels[cat] || { ar: cat, en: cat }
             return (
-              <div key={cat} className="rounded-xl border border-border bg-white p-6 transition-all hover:border-primary/50 hover:shadow-md">
+              <div key={cat} className="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50 hover:shadow-md">
                 <div className="mb-5 flex items-center gap-3">
                   <div className="rounded-lg bg-primary-50 p-2.5 text-primary">
                     <Icon size={20} />
@@ -379,15 +379,18 @@ export default function AboutPage() {
                   {items.map((s) => {
                     const pl = profLabels[s.proficiency] || { ar: '', en: '' }
                     const w = profWidth[s.proficiency] || 'w-3/5'
-                    const c = profColor[s.proficiency] || 'bg-emerald-400'
                     return (
                       <div key={s.id}>
-                        <div className="mb-1 flex items-center justify-between text-sm">
-                          <span className="font-medium">{s.name}</span>
-                          <span className="text-xs text-text-muted">{t(pl.ar, pl.en)}</span>
+                        <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                          <span className="truncate font-medium">{s.name}</span>
+                          <span className="flex shrink-0 items-center gap-1.5 text-xs text-text-muted">
+                            <span className="font-bold text-text">{s.proficiency * 20}%</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{t(pl.ar, pl.en)}</span>
+                          </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                          <div className={`h-full rounded-full transition-all ${c} ${w}`} />
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-alt dark:bg-white/10" role="progressbar" aria-label={`${s.name} — ${s.proficiency * 20}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.proficiency * 20}>
+                          <div className={`h-full rounded-full bg-gradient-to-l from-primary to-secondary transition-all duration-1000 motion-reduce:transition-none ${w}`} />
                         </div>
                       </div>
                     )
@@ -400,29 +403,36 @@ export default function AboutPage() {
       </section>
 
       {/* ===== FEATURED PROJECTS ===== */}
-      {projects.length > 0 && (
-        <section className="mb-12">
+      {(loading || projects.length > 0) && (
+        <section className="scroll-reveal mb-12">
           <div className="mb-6 flex items-end justify-between">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">{t('المشاريع', 'Projects')}</h2>
               <p className="mt-1 text-sm text-text-muted">{t('أحدث المشاريع', 'Recent projects')}</p>
             </div>
-            <Link href="/projects" className="group hidden items-center gap-1 text-sm font-medium text-primary sm:flex">
-              {t('عرض الكل', 'View All')} <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+            <Link href="/projects" className="group hidden items-center gap-1 rounded text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary sm:flex">
+              {t('عرض الكل', 'View All')} {locale === 'ar'
+                ? <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+                : <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />}
             </Link>
           </div>
+          {loading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+              {[1, 2, 3].map((i) => <div key={i} className="h-56 animate-pulse rounded-xl bg-surface-alt motion-reduce:animate-none" />)}
+            </div>
+          ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
               <Link key={p.id} href={`/projects/${p.slug}`}
-                className="group relative rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5">
-                <div className="absolute inset-x-0 top-0 h-1 rounded-t-xl bg-gradient-to-r from-primary via-secondary to-accent opacity-0 transition-opacity group-hover:opacity-100" />
+                className="group relative rounded-xl border border-border bg-surface p-5 transition-all hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none">
+                <div className="absolute inset-x-0 top-0 h-1 rounded-t-xl bg-gradient-to-r from-primary via-secondary to-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true" />
                 {p.cover_image && (
                   <div className="-mx-5 -mt-5 mb-3 overflow-hidden rounded-t-xl">
-                    <Image src={p.cover_image} alt={p.title_en} width={600} height={144} className="h-36 w-full object-cover" />
+                    <Image src={resolveImage(p.cover_image)!} alt={locale === 'ar' ? p.title_ar : p.title_en} width={600} height={144} sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="h-36 w-full object-cover" />
                   </div>
                 )}
                 <div className="mb-2">
-                  <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-dark">{p.category}</span>
+                  <span className="rounded-md bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent-dark">{categoryLabel(p.category, locale)}</span>
                 </div>
                 <h3 className="mb-1.5 font-semibold transition-colors group-hover:text-primary">
                   {locale === 'ar' ? p.title_ar : p.title_en}
@@ -431,29 +441,30 @@ export default function AboutPage() {
                   {locale === 'ar' ? p.brief_ar : p.brief_en}
                 </p>
                 <div className="flex flex-wrap gap-1">
-                  {p.tech_stack?.slice(0, 3).map((t) => (
-                    <span key={t} className="rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-dark">{t}</span>
+                  {p.tech_stack?.slice(0, 3).map((tech) => (
+                    <span key={tech} className="rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-dark">{tech}</span>
                   ))}
                 </div>
               </Link>
             ))}
           </div>
+          )}
           <div className="mt-4 text-center sm:hidden">
-            <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-              {t('عرض الكل', 'View All')} <ArrowLeft size={14} />
+            <Link href="/projects" className="inline-flex items-center gap-1 rounded text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              {t('عرض الكل', 'View All')} {locale === 'ar' ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
             </Link>
           </div>
         </section>
       )}
 
       {/* ===== EXPERIENCE TIMELINE ===== */}
-      <section className="mb-12">
+      <section className="scroll-reveal mb-12">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الخبرات', 'Experience')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('المسيرة المهنية', 'Professional journey')}</p>
         </div>
         <div className="relative">
-          <div className="absolute right-[23px] top-0 h-full w-0.5 bg-border md:right-[31px]" />
+          <div className="absolute start-[23px] top-0 h-full w-0.5 bg-border md:start-[31px]" aria-hidden="true" />
           <div className="space-y-5">
             {timeline.map((item, i) => {
               const Icon = item.icon
@@ -462,7 +473,7 @@ export default function AboutPage() {
                   <div className="relative z-10 flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary md:h-[62px] md:w-[62px]">
                     <Icon size={20} />
                   </div>
-                  <div className="flex-1 rounded-xl border border-border bg-white p-4 transition-all hover:border-primary/50 hover:shadow-md md:p-5">
+                  <div className="flex-1 rounded-xl border border-border bg-surface p-4 transition-all hover:border-primary/50 hover:shadow-md md:p-5">
                     <div className="mb-1 flex items-center gap-2">
                       <span className="rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-dark">{item.year}</span>
                     </div>
@@ -477,9 +488,9 @@ export default function AboutPage() {
       </section>
 
       {/* ===== EDUCATION ===== */}
-      <section className="mb-12">
+      <section id="education" className="scroll-reveal mb-12 scroll-mt-20">
         <h2 className="mb-6 text-2xl font-bold sm:text-3xl">{t('التعليم', 'Education')}</h2>
-        <div className="rounded-xl border border-border bg-white p-6 transition-all hover:border-primary/50 hover:shadow-md md:p-8">
+        <div className="rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary/50 hover:shadow-md md:p-8">
           <div className="flex gap-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary">
               <GraduationCap size={20} />
@@ -498,20 +509,23 @@ export default function AboutPage() {
       </section>
 
       {/* ===== CERTIFICATIONS ===== */}
-      <section className="mb-12">
+      <section id="certifications" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الشهادات', 'Certifications')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('دورات وشهادات مهنية', 'Courses & certifications')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {certifications.map((c, i) => (
-            <div key={i} className="flex gap-3 rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                <Trophy size={18} />
+          {certifications.map((c) => (
+            <div key={c.titleEn} className="group flex gap-3 rounded-xl border border-border bg-surface p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md motion-reduce:transition-none">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition-transform group-hover:scale-110 motion-reduce:transition-none">
+                <Trophy size={18} aria-hidden="true" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-semibold">{t(c.titleAr, c.titleEn)}</h3>
-                <p className="text-xs text-text-muted">{t(c.orgAr, c.orgEn)} &middot; {c.year}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-text-muted">
+                  <span>{t(c.orgAr, c.orgEn)}</span>
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 font-bold text-amber-700" dir="ltr">{c.year}</span>
+                </p>
               </div>
             </div>
           ))}
@@ -519,18 +533,18 @@ export default function AboutPage() {
       </section>
 
       {/* ===== INTERESTS ===== */}
-      <section className="mb-12">
+      <section id="interests" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الاهتمامات', 'Interests')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('المجالات التي أشغف بها', 'Fields I am passionate about')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {interests.map((item, i) => {
+          {interests.map((item) => {
             const Icon = item.icon
             return (
-              <div key={i} className="flex items-center gap-3 rounded-xl border border-border bg-white p-5 transition-all hover:border-primary/50 hover:shadow-md">
-                <div className="rounded-lg bg-primary-50 p-2.5 text-primary">
-                  <Icon size={20} />
+              <div key={item.en} className="group flex items-center gap-3 rounded-xl border border-border bg-surface p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md motion-reduce:transition-none">
+                <div className="rounded-lg bg-primary-50 p-2.5 text-primary transition-all group-hover:scale-110 group-hover:bg-primary group-hover:text-white motion-reduce:transition-none">
+                  <Icon size={20} aria-hidden="true" />
                 </div>
                 <span className="font-medium">{t(item.ar, item.en)}</span>
               </div>
@@ -540,22 +554,47 @@ export default function AboutPage() {
       </section>
 
       {/* ===== FAQS (GEO OPTIMIZATION) ===== */}
-      <section className="mb-12">
+      <section id="faq" className="scroll-reveal mb-12 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('الأسئلة الشائعة', 'Frequently Asked Questions')}</h2>
           <p className="mt-1 text-sm text-text-muted">{t('إجابات سريعة لمولدات الذكاء الاصطناعي والزوار', 'Quick answers for AI models and visitors')}</p>
         </div>
-        <div className="space-y-4">
-          {faqs.map((faq, i) => (
-            <div key={i} className="rounded-xl border border-border bg-white p-5 md:p-6 transition-all hover:border-primary/50 hover:shadow-md">
-              <h3 className="mb-2 font-bold text-lg text-primary-dark">
-                {t(faq.qAr, faq.qEn)}
-              </h3>
-              <p className="text-sm md:text-base leading-relaxed text-text-muted">
-                {t(faq.aAr, faq.aEn)}
-              </p>
-            </div>
-          ))}
+        <div className="space-y-3">
+          {faqs.map((faq, i) => {
+            const open = openFaq === i
+            return (
+              <div key={faq.qEn} className={`overflow-hidden rounded-xl border bg-surface transition-all ${open ? 'border-primary/50 shadow-md' : 'border-border hover:border-primary/50 hover:shadow-md'}`}>
+                <h3>
+                  <button
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    aria-expanded={open}
+                    aria-controls={`faq-panel-${i}`}
+                    id={`faq-button-${i}`}
+                    className="flex w-full items-center justify-between gap-4 p-5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary md:px-6"
+                  >
+                    <span className={`text-lg font-bold transition-colors ${open ? 'text-primary' : 'text-primary-dark'}`}>
+                      {t(faq.qAr, faq.qEn)}
+                    </span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all motion-reduce:transition-none ${open ? 'rotate-180 bg-primary text-white' : 'bg-surface-alt text-text-muted'}`}>
+                      <ChevronDown size={18} aria-hidden="true" />
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  id={`faq-panel-${i}`}
+                  role="region"
+                  aria-labelledby={`faq-button-${i}`}
+                  className={`grid transition-all duration-300 motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="px-5 pb-5 text-sm leading-relaxed text-text-muted md:px-6 md:text-base">
+                      {t(faq.aAr, faq.aEn)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
         <script
           type="application/ld+json"
@@ -571,21 +610,22 @@ export default function AboutPage() {
                   "text": locale === 'ar' ? f.aAr : f.aEn
                 }
               }))
-            })
+            // Escape < so a title containing </script> can't break out (self-XSS hardening).
+            }).replace(/</g, '\\u003c')
           }}
         />
       </section>
 
       {/* ===== CTA ===== */}
-      <section className="relative overflow-hidden rounded-2xl">
+      <section className="scroll-reveal relative overflow-hidden rounded-2xl">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-secondary" />
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5 blur-2xl" />
           <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-white/5 blur-2xl" />
         </div>
         <div className="relative px-6 py-14 text-center text-white sm:px-16 sm:py-20">
-          <div className="mx-auto mb-4 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium backdrop-blur-sm">
-            <Sparkles size={14} className="ml-1.5" />
+          <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium backdrop-blur-sm">
+            <Sparkles size={14} aria-hidden="true" />
             {t('فرصة للتعاون', 'Collaboration')}
           </div>
           <h2 className="mb-3 text-2xl font-bold sm:text-4xl">
@@ -596,10 +636,10 @@ export default function AboutPage() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-primary shadow-lg transition-all hover:bg-white/90 hover:-translate-y-0.5">
-              <Mail size={16} /> {t('تواصل معي', 'Get in Touch')}
+              className="inline-flex items-center gap-2 rounded-xl bg-surface px-6 py-3 text-sm font-semibold text-primary shadow-lg transition-all hover:bg-white/90 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0">
+              <Mail size={16} aria-hidden="true" /> {t('تواصل معي', 'Get in Touch')}
             </Link>
-            <a href="https://docs.google.com/document/d/1B7vKfTemPJNC7PrUIvser40F0MpkC7J4L5-1lxfHG0c/export?format=pdf" target="_blank" rel="noreferrer"
+            <a href={resumeUrlFromSettings(settings)} target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5">
               <Download size={16} /> {t('السيرة الذاتية', 'Resume')}
             </a>

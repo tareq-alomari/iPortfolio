@@ -4,10 +4,14 @@ const { AppError } = require('../middleware/errorHandler');
 exports.createPublic = async (req, res, next) => {
   try {
     const { name, position, content, rating } = req.body;
-    if (!name || !content) {
+    if (!name?.trim() || !content?.trim()) {
       return next(new AppError('Name and content are required', 400));
     }
     const r = rating ? parseInt(rating, 10) : 5;
+    // Defense in depth: route validator normally rejects these first.
+    if (!Number.isInteger(r) || r < 1 || r > 5) {
+      return next(new AppError('Rating must be between 1 and 5', 400));
+    }
     
     const result = await db.query(
       `INSERT INTO testimonials (name, position, content, rating, status) 
@@ -73,6 +77,12 @@ exports.update = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { name, position, content, rating } = req.body;
+    if (rating !== undefined) {
+      const r = parseInt(rating, 10);
+      if (!Number.isInteger(r) || r < 1 || r > 5) {
+        return next(new AppError('Rating must be between 1 and 5', 400));
+      }
+    }
     const result = await db.query(
       `UPDATE testimonials 
        SET name = COALESCE($1, name), 

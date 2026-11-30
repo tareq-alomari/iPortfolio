@@ -2,12 +2,12 @@ const router = require('express').Router();
 const { body } = require('express-validator');
 const { validate } = require('../middleware/validate');
 const { asyncHandler } = require('../middleware/asyncHandler');
-const { auth } = require('../middleware/auth');
+const { auth, authOptional } = require('../middleware/auth');
 const ctrl = require('../controllers/projectController');
 
-// Public
-router.get('/', asyncHandler(ctrl.getAll));
-router.get('/:slug', asyncHandler(ctrl.getBySlug));
+// Public (authOptional lets admins see drafts; anonymous sees published only)
+router.get('/', authOptional, asyncHandler(ctrl.getAll));
+router.get('/:slug', authOptional, asyncHandler(ctrl.getBySlug));
 
 // Protected
 router.post('/', auth, [

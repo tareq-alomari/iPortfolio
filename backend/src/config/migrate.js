@@ -1,7 +1,7 @@
 const db = require('./database');
 
-// Idempotent PostgreSQL schema. Safe to run on every boot: CREATE IF NOT EXISTS
-// and ON CONFLICT DO NOTHING never overwrite data the admin changed.
+// Idempotent PostgreSQL schema. Safe to run on every boot: CREATE IF NOT EXISTS,
+// conditional backfills and ON CONFLICT DO NOTHING never overwrite admin data.
 module.exports = async function migrate() {
   console.log('Running migrations...');
   try {
@@ -73,7 +73,6 @@ module.exports = async function migrate() {
     )`);
     await db.query('ALTER TABLE skills ADD COLUMN IF NOT EXISTS name_ar TEXT');
     await db.query('ALTER TABLE projects ADD COLUMN IF NOT EXISTS cover_image TEXT');
-    await db.query('CREATE UNIQUE INDEX IF NOT EXISTS skills_name_unique ON skills(name)');
 
     await db.query(`CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
@@ -124,10 +123,39 @@ module.exports = async function migrate() {
       created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // First-party pageview analytics (privacy-friendly: hashed visitor id, 90-day retention)
+    await db.query(`CREATE TABLE IF NOT EXISTS analytics_events (
+      id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+      path TEXT NOT NULL,
+      referrer_host TEXT DEFAULT '',
+      browser TEXT DEFAULT '',
+      os TEXT DEFAULT '',
+      device TEXT DEFAULT 'desktop', -- 'desktop' or 'mobile'
+      lang TEXT DEFAULT '',
+      visitor_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     // Foreign-key columns need indexes in PostgreSQL (unlike SQLite).
     await db.query('CREATE INDEX IF NOT EXISTS idx_project_images_project ON project_images(project_id)');
     await db.query('CREATE INDEX IF NOT EXISTS idx_contact_log_message ON contact_log(message_id)');
-    await db.query('CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_analytics_path ON analytics_events(path)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_projects_featured ON projects(featured, status)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_blog_published ON blog_posts(published, published_at)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_blog_slug ON blog_posts(slug)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_testimonials_status ON testimonials(status, created_at)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at)');
+    await db.query('CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read)');
+    await db.query('CREATE UNIQUE INDEX IF NOT EXISTS skills_name_unique ON skills(name)');
+
+    // Backfill (one-time effect, idempotent): rows seeded before blog covers
+    // existed carry cover_image=NULL. Only NULL rows are touched.
+    await db.query(
+      `UPDATE blog_posts SET cover_image = '/images/blog/' || slug || '.svg' WHERE cover_image IS NULL`
+    );
 
     // Defaults only: never overwrite settings the admin edited via the dashboard.
     await db.query(`INSERT INTO settings (key, value) VALUES

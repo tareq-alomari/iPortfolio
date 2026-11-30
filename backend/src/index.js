@@ -4,28 +4,48 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
-const path = require('path');
 const fs = require('fs');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const logger = require('./config/logger');
+const { uploadDir } = require('./config/paths');
 const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Cloudflare + IIS ARR add two proxy hops to X-Forwarded-For. Trusting too few
-// hops makes all visitors share one proxy IP -> global rate-limit 429 for everyone.
+// Reverse proxies add hops to X-Forwarded-For. Render terminates TLS once (1 hop);
+// IIS ARR behind Cloudflare adds two (2). Trusting too few hops makes every
+// visitor share one proxy IP -> global rate-limit 429 for everyone.
 const configuredTrustProxy = Number(process.env.TRUST_PROXY);
 app.set('trust proxy', Number.isInteger(configuredTrustProxy) && configuredTrustProxy >= 0
   ? configuredTrustProxy
   : 1);
 
-// Migrate/seed BEFORE listening: never serve requests against a half-ready schema.
+// Fail fast: running production auth without a signing secret would either
+// crash logins or (worse) accept forged tokens. Never boot half-secured.
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  logger.error('FATAL: JWT_SECRET is not set in production');
+  process.exit(1);
+}
+
+// Crash loudly on async failures instead of limping on in an undefined state.
+process.on('unhandledRejection', (err) => {
+  logger.error('Unhandled rejection:', err);
+  process.exit(1);
+});
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught exception:', err);
+  process.exit(1);
+});
+
+// Auto-run migrations in production BEFORE accepting traffic: serving requests
+// against a half-migrated schema is worse than a slightly slower boot.
+const migrate = require('./config/migrate');
+const seed = require('./config/seed');
+
 async function boot() {
   if (process.env.NODE_ENV === 'production') {
-    const migrate = require('./config/migrate');
-    const seed = require('./config/seed');
     try {
       await migrate();
       await seed();
@@ -56,13 +76,16 @@ app.use(cors({
   credentials: true
 }));
 
-// Global rate limiter — read-heavy portfolio pages fire many API calls.
-// Health probes and CORS preflights must never consume the shared budget.
+// Global rate limiter — generous for public read-heavy portfolio traffic.
+// Homepage alone fires ~8 requests (projects, skills, settings, blog,
+// testimonials, footer settings, analytics). Strict per-route limiters below
+// still protect write endpoints (login 5/15m, contact 10/h, lead 10/h).
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
+  // Health checks (Render) and CORS preflights must never consume the budget.
   skip: (req) =>
     req.method === 'OPTIONS' ||
     req.path === '/health' ||
@@ -80,19 +103,10 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { str
 
 // Body parsing
 app.use(express.json({ limit: '1mb' }));
-// UPLOAD_DIR may be an absolute Windows path (e.g. C:/inetpub/.../data/uploads).
-const uploadsDir = process.env.UPLOAD_DIR
-  ? path.resolve(process.env.UPLOAD_DIR)
-  : path.join(__dirname, '..', 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadDir));
 
-// Serve static frontend files from public/
-const publicPath = path.join(__dirname, '..', '..', 'public');
-app.use(express.static(publicPath));
-
-// Swagger API docs: dev-only. The spec exposes credentials example data and
-// expands the public attack surface — no reason to publish it in production.
+// Swagger API docs: dev-only. The spec exposes the full schema + example
+// credentials — no reason to publish that attack surface in production.
 if (process.env.NODE_ENV !== 'production') {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     customSiteTitle: 'Tareq Al-Omari Portfolio API',
@@ -114,24 +128,23 @@ app.use('/api/resume', require('./routes/resume'));
 app.use('/api/testimonials', require('./routes/testimonials'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/chat', require('./routes/chat'));
+app.use('/api/analytics', require('./routes/analytics'));
 
-// Health check with a real DB probe: a shallow {ok} would keep IIS routing
-// traffic while every query fails (missing/corrupt/full database).
+// Health check with a real DB probe: a shallow `{ok}` would keep Render
+// routing traffic while every query 500s (missing/corrupt/full DB).
 app.get('/api/health', async (req, res) => {
   try {
-    await require('./config/database').query('SELECT 1');
+    const db = require('./config/database');
+    await db.query('SELECT 1');
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   } catch (err) {
     res.status(503).json({ status: 'unhealthy', error: 'Database unreachable' });
   }
 });
 
-// SPA catch-all: serve index.html for non-API routes
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/') || req.path.startsWith('/api-docs') || req.path.startsWith('/uploads')) {
-    return res.status(404).json({ error: 'Route not found' });
-  }
-  res.sendFile(path.join(publicPath, 'index.html'));
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
 });
 
 // Error handler

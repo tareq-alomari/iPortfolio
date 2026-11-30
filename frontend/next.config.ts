@@ -1,15 +1,16 @@
 import type { NextConfig } from "next"
 
-// Uploaded images are served by the API host. Derive the allowed image host
-// from the same public API URL the app uses, so a custom domain (e.g.
-// https://tareq.mixstoneksa.com/api) works without editing this file.
+// Backend /uploads images break whenever the API host changes (staging,
+// custom domain) unless the host is allow-listed here. Derive it from the
+// same env var the app uses to build image URLs (lib/api.ts: resolveImage).
 function apiImagePattern() {
   try {
     const u = new URL(
       process.env.NEXT_PUBLIC_API_URL || "https://tareq-api.onrender.com/api"
     )
+    const protocol = u.protocol.replace(":", "") === "http" ? "http" as const : "https" as const
     return {
-      protocol: (u.protocol === "http:" ? "http" : "https") as "http" | "https",
+      protocol,
       hostname: u.hostname,
       ...(u.port ? { port: u.port } : {}),
       pathname: "/uploads/**",

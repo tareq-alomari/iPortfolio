@@ -3,7 +3,7 @@
 ## Stack
 - **Frontend**: Next.js (App Router, TypeScript, Tailwind CSS v4)
 - **Backend**: Node.js, Express.js (CommonJS)
-- **Database**: PostgreSQL (`pg` Pool, raw SQL with `$1` placeholders)
+- **Database**: PostgreSQL (`pg` Pool, raw SQL with `$1` placeholders, `DATABASE_URL`)
 - **Auth**: JWT (no sessions/cookies)
 
 ## Key Files

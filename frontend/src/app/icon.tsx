@@ -15,7 +15,7 @@ export default function Icon() {
       <div
         style={{
           fontSize: 24,
-          background: '#3b82f6', // primary blue color
+          background: '#2563eb', // brand primary (deep ocean blue)
           width: '100%',
           height: '100%',
           display: 'flex',

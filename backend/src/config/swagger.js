@@ -362,7 +362,7 @@ Token expiry: 7 days. Obtain token via \`POST /api/auth/login\`.`,
                   required: ['email', 'password'],
                   properties: {
                     email: { type: 'string', format: 'email', example: 'admin@tareqalomari.dev' },
-                    password: { type: 'string', format: 'password', example: 'admin123' },
+                    password: { type: 'string', format: 'password', example: '••••••••' },
                   },
                 },
               },

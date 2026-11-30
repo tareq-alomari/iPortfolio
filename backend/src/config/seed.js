@@ -16,12 +16,14 @@ module.exports = async function seed() {
   await db.query(`INSERT INTO settings (key, value) VALUES
     ('site_title', '"\\u0637\\u0627\\u0631\\u0642 \\u0641\\u0636\\u0644 \\u0627\\u0644\\u0639\\u0645\\u0631\\u064a - \\u0645\\u0647\\u0646\\u062f\\u0633 \\u0628\\u0631\\u0645\\u062c\\u064a\\u0627\\u062a"'),
     ('site_description', '"\\u0627\\u0644\\u0645\\u0648\\u0642\\u0639 \\u0627\\u0644\\u0634\\u062e\\u0635\\u064a \\u0644\\u0637\\u0627\\u0631\\u0642 \\u0627\\u0644\\u0639\\u0645\\u0631\\u064a"'),
-    ('email', '"tareq.software.devloper@gmail.com"'),
+    ('email', '"tareq.software.developer@gmail.com"'),
     ('phone', '"+967772420264 / +967715299909"'),
     ('location', '"Yemen - Ibb City"'),
     ('about_text_ar', '"مهندس برمجيات متخصص في برمجة الواجهات الخلفية لتطبيقات الويب والأنظمة، يسعى لتطوير حلول تقنية قابلة للتوسع وعالية الجودة وفق أفضل ممارسات هندسة البرمجيات (تحليل وتصميم النظم، كتابة الكود النظيف)، مع دمج تقنيات الذكاء الاصطناعي في المشاريع التقنية."'),
     ('about_text_en', '"Software Engineer specialized in Backend development for web applications and systems, striving to develop scalable and high-quality technical solutions according to best software engineering practices (system analysis and design, writing clean code), with the integration of AI technologies into technical projects."')
   ON CONFLICT (key) DO NOTHING;`);
+  // NOTE: DO NOTHING (not DO UPDATE) — this seed runs on every production boot,
+  // so overwriting here would silently revert admin edits after each restart.
 
   // === SKILLS (updated from CV) ===
   const skills = [
@@ -93,8 +95,10 @@ module.exports = async function seed() {
     { title_en: 'AI Prompt Engineering CLI Tool', title_ar: 'أداة هندسة الأوامر (AI Prompt Engineering)', slug: 'prompt-engineering-cli', brief_en: 'Command-line tool to guide and optimize prompts for interacting with AI models.', brief_ar: 'أداة هندسة الأوامر لتوجيه وتحسين التخاطب مع نماذج الذكاء الاصطناعي.', tech: ['Python', 'CLI', 'LLMs'], year: 2024, category: 'ai', featured: true, order: 19 },
   ];
 
-  // Never DELETE here: seed runs on every boot and would erase admin edits
-  // and migrated content. Slug-based checks make this idempotent instead.
+  // Seed covers are static assets bundled with the frontend (public/),
+  // so store portable relative paths — never host-bound absolute URLs.
+  // NOTE: no DELETE — seed must be idempotent (runs on every production boot).
+  // Per-slug check below inserts only missing items, never touches admin content.
   for (const p of projects) {
     const coverImage = `/images/projects/${p.slug}.png`;
     const result = await db.query(
@@ -105,6 +109,33 @@ module.exports = async function seed() {
         `INSERT INTO projects (title_en, title_ar, slug, brief_en, brief_ar, role, tech_stack, year, category, featured, display_order, status, cover_image)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'published', $12)`,
         [p.title_en, p.title_ar, p.slug, p.brief_en, p.brief_ar, 'Solo Developer', JSON.stringify(p.tech), p.year, p.category, p.featured, p.order, coverImage]
+      );
+    }
+  }
+
+  // === CATEGORIES (must match slugs actually used by projects/blog) ===
+  const categories = [
+    { name_en: 'fullstack', name_ar: 'متكامل', type: 'project' },
+    { name_en: 'ai', name_ar: 'ذكاء اصطناعي', type: 'project' },
+    { name_en: 'mobile', name_ar: 'تطبيقات جوال', type: 'project' },
+    { name_en: 'desktop', name_ar: 'سطح مكتب', type: 'project' },
+    { name_en: 'innovative', name_ar: 'ابتكاري', type: 'project' },
+    { name_en: 'backend', name_ar: 'واجهات خلفية', type: 'project' },
+    { name_en: 'tool', name_ar: 'أدوات', type: 'project' },
+    { name_en: 'other', name_ar: 'أخرى', type: 'project' },
+    { name_en: 'other', name_ar: 'أخرى', type: 'blog' },
+  ];
+
+  // NOTE: no DELETE — idempotent per-item insert (categories has no UNIQUE key).
+  for (const c of categories) {
+    const exists = await db.query(
+      `SELECT COUNT(*) AS cnt FROM categories WHERE name_en = $1 AND type = $2`,
+      [c.name_en, c.type]
+    );
+    if (Number(exists.rows[0].cnt) === 0) {
+      await db.query(
+        `INSERT INTO categories (name_en, name_ar, type) VALUES ($1, $2, $3)`,
+        [c.name_en, c.name_ar, c.type]
       );
     }
   }
@@ -221,19 +252,26 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     },
   ];
 
+  // NOTE: no DELETE — idempotent per-slug insert, never touches admin posts.
   for (const post of blogPosts) {
-    await db.query(
-      `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       ON CONFLICT (slug) DO NOTHING`,
-      [
-        post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
-        post.content_en, post.content_ar,
-        JSON.stringify(post.tags),
-        post.published,
-        post.published ? new Date().toISOString() : null,
-      ]
+    const exists = await db.query(
+      `SELECT COUNT(*) AS cnt FROM blog_posts WHERE slug = $1`,
+      [post.slug]
     );
+    if (Number(exists.rows[0].cnt) === 0) {
+      await db.query(
+        `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, cover_image, tags, published, published_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [
+          post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
+          post.content_en, post.content_ar,
+          `/images/blog/${post.slug}.svg`,
+          JSON.stringify(post.tags),
+          post.published,
+          post.published ? new Date().toISOString() : null,
+        ]
+      );
+    }
   }
 
   // === TESTIMONIALS ===
@@ -243,13 +281,17 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     { name: 'محمد الخالدي', position: 'مؤسس شركة ناشئة', content: 'تجربة ممتازة! تم بناء النظام الخلفي بالكامل باحترافية عالية، مع اهتمام كبير بتفاصيل الأمان وقابلية التوسع.', rating: 4, status: 'approved' }
   ];
 
-  for (const t of dummyTestimonials) {
-    await db.query(
-      `INSERT INTO testimonials (name, position, content, rating, status)
-       SELECT $1, $2, $3, $4, $5
-       WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE name = $1 AND content = $3)`,
-      [t.name, t.position, t.content, t.rating, t.status]
-    );
+  // NOTE: no DELETE — dummy testimonials seed only a fresh, empty table.
+  // Otherwise every reboot would duplicate them and bury real user reviews.
+  const tCount = await db.query(`SELECT COUNT(*) AS cnt FROM testimonials`);
+  if (Number(tCount.rows[0].cnt) === 0) {
+    for (const t of dummyTestimonials) {
+      await db.query(
+        `INSERT INTO testimonials (name, position, content, rating, status)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [t.name, t.position, t.content, t.rating, t.status]
+      );
+    }
   }
 
   console.log('Seed completed — 1 admin, 30 skills, 19 projects, 4 blog posts, 3 testimonials');

@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../config/database');
+const { getJwtSecret } = require('../config/jwt');
 
 exports.login = async (req, res, next) => {
   try {
@@ -18,7 +19,7 @@ exports.login = async (req, res, next) => {
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
-      process.env.JWT_SECRET || 'tareq_portfolio_default_jwt_secret_key_2026',
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -48,6 +49,9 @@ exports.updatePassword = async (req, res, next) => {
     const { currentPassword, newPassword } = req.body;
     const result = await db.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
     const user = result.rows[0];
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
 
     const valid = await bcrypt.compare(currentPassword, user.password_hash);
     if (!valid) {

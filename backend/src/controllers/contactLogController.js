@@ -13,3 +13,12 @@ exports.getAll = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.clear = async (req, res, next) => {
+  try {
+    const result = await db.query('DELETE FROM contact_log');
+    res.json({ deleted: result.rowCount || 0 });
+  } catch (err) {
+    next(err);
+  }
+};
