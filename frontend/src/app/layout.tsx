@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Inter, Tajawal, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { ClientLayout } from "@/components/ClientLayout"
+import { SITE_URL } from "@/lib/server-api"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700", "800"], variable: "--font-tajawal" })
@@ -10,14 +11,14 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://tareq-frontend.onrender.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "طارق العمري - مهندس برمجيات | Tareq Al-Omari",
     template: "%s | طارق العمري",
   },
   description: "الموقع الشخصي لطارق العمري، مهندس برمجيات يمني متخصص في تطوير الأنظمة الخلفية (Backend) وتطبيقات الويب الحديثة. استعرض المشاريع، المدونة، والمهارات.",
   keywords: ["طارق العمري", "Tareq Al-Omari", "مهندس برمجيات", "backend developer", "مطور واجهات خلفية", "Yemen developer", "مبرمج يمني", "Python", "Node.js", ".NET", "PostgreSQL"],
-  authors: [{ name: "Tareq Al-Omari", url: "https://tareq-frontend.onrender.com" }],
+  authors: [{ name: "Tareq Al-Omari", url: SITE_URL }],
   creator: "Tareq Al-Omari",
   publisher: "Tareq Al-Omari",
   openGraph: {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "طارق العمري",
     title: "طارق العمري - مهندس برمجيات",
     description: "مهندس برمجيات متخصص في تطوير الأنظمة الخلفية وتطبيقات الويب الحديثة",
-    url: "https://tareq-frontend.onrender.com",
+    url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
@@ -65,7 +66,7 @@ export default function RootLayout({
               familyName: "Al-Omari",
               jobTitle: "Backend Software Engineer",
               alumniOf: "University of Ibb",
-              url: "https://tareq-frontend.onrender.com",
+              url: SITE_URL,
               sameAs: [
                 "https://github.com/tareq-alomari",
                 "https://linkedin.com/in/tareq-alomari",

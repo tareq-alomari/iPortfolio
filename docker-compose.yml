@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:16-alpine
@@ -24,10 +22,13 @@ services:
     environment:
       PORT: 5000
       DATABASE_URL: postgresql://tareq:tareq@db:5432/tareq_portfolio
+      DB_POOL_MAX: 10
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       UPLOAD_DIR: /app/uploads
       NODE_ENV: production
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TRUST_PROXY: 1
     depends_on:
       db:
         condition: service_healthy
@@ -35,11 +36,16 @@ services:
       - uploads:/app/uploads
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:5000/api}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        API_URL_SERVER: ${API_URL_SERVER:-http://api:5000/api}
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:5000}
+      NODE_ENV: production
     depends_on:
       - api
 

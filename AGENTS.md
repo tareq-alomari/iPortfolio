@@ -3,12 +3,12 @@
 ## Stack
 - **Frontend**: Next.js (App Router, TypeScript, Tailwind CSS v4)
 - **Backend**: Node.js, Express.js (CommonJS)
-- **Database**: PostgreSQL (pg library, raw SQL)
+- **Database**: PostgreSQL (`pg` Pool, raw SQL with `$1` placeholders)
 - **Auth**: JWT (no sessions/cookies)
 
 ## Key Files
 - `backend/src/index.js` — Express entry point
-- `backend/src/config/database.js` — PostgreSQL pool
+- `backend/src/config/database.js` — PostgreSQL pool (`DATABASE_URL`)
 - `backend/src/config/migrate.js` — Schema migration
 - `frontend/src/app/` — Next.js App Router pages
 

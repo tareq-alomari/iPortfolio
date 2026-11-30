@@ -8,7 +8,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-000?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
 [![Express](https://img.shields.io/badge/Express-000?logo=express)](https://expressjs.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=fff)](https://www.sqlite.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=fff)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](https://www.docker.com/)
 [![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=fff)](https://jestjs.io/)
 
@@ -20,7 +20,7 @@
 
 ## 📋 نظرة عامة
 
-موقع شخصي متكامل ثنائي اللغة (عربي/إنجليزي) لمهندس البرمجيات **طارق العمري**. يشمل واجهة عامة، REST API متكامل، ولوحة تحكم إدارية كاملة. بُني باستخدام **Next.js 16** + **Tailwind CSS v4** في الواجهة الأمامية و **Express** + **SQLite** في الواجهة الخلفية.
+موقع شخصي متكامل ثنائي اللغة (عربي/إنجليزي) لمهندس البرمجيات **طارق العمري**. يشمل واجهة عامة، REST API متكامل، ولوحة تحكم إدارية كاملة. بُني باستخدام **Next.js 16** + **Tailwind CSS v4** في الواجهة الأمامية و **Express** + **PostgreSQL** في الواجهة الخلفية.
 
 ---
 
@@ -64,7 +64,7 @@
 |--------|---------|
 | **الواجهة الأمامية** | Next.js 16، TypeScript، Tailwind CSS v4، Lucide Icons |
 | **الواجهة الخلفية** | Node.js، Express، JWT، Multer، express-validator |
-| **قاعدة البيانات** | SQLite (ملف `database.sqlite`، لا يحتاج خادم DB) |
+| **قاعدة البيانات** | PostgreSQL (عبر `DATABASE_URL`، مطلوب خادم DB) |
 | **التوثيق** | Swagger (swagger-jsdoc + swagger-ui-express) |
 | **الاختبارات** | Jest، Supertest |
 | **السجلات** | Winston، Morgan |
@@ -134,7 +134,15 @@ cd frontend && npm install && npm run dev
 docker compose up --build
 ```
 
-يشغّل SQLite، API (منفذ 5000)، والواجهة الأمامية (منفذ 3000). لا يحتاج إلى PostgreSQL.
+يشغّل PostgreSQL 16، API (منفذ 5000)، والواجهة الأمامية (منفذ 3000). البيانات محفوظة في volume `pgdata`.
+
+لترحيل بيانات قديمة من `database.sqlite` إلى Postgres:
+
+```bash
+cd backend && npm ci
+DATABASE_URL=postgresql://tareq:tareq@localhost:5432/tareq_portfolio npm run migrate
+DATABASE_URL=postgresql://tareq:tareq@localhost:5432/tareq_portfolio npm run migrate:sqlite
+```
 
 ---
 
@@ -234,11 +242,12 @@ tareq-alomari.dev/
 | `NODE_ENV` | `production` | وضع الإنتاج |
 | `PORT` | `5000` | منفذ الخادم |
 | `JWT_SECRET` | *(يُولّد تلقائياً)* | مفتاح توقيع JWT |
+| `DATABASE_URL` | *(من خدمة `tareq-db` تلقائياً)* | رابط PostgreSQL المُدار |
 | `FRONTEND_URL` | `https://tareq-frontend.onrender.com` | رابط الفرونت (عدّل حسب اسم service) |
 | `RECAPTCHA_SECRET_KEY` | `6Ld6YEktAAAAAKDy_BTMq_EWhIwF_JPPUgz0gWq5` | مفتاح reCAPTCHA v3 السري — من [google.com/recaptcha](https://www.google.com/recaptcha) |
 | `GROQ_API_KEY` | *(أدخل يدوياً)* | مفتاح Groq للمساعد الذكي |
 
-> **ملاحظة**: قاعدة البيانات SQLite (ملف `database.sqlite`) — لا تحتاج أي إعدادات DB خارجية. البيانات تُحفظ داخل الـ service وقد تُفقد عند إعادة البناء من الصفر.
+> **ملاحظة**: قاعدة البيانات PostgreSQL مُدارة بواسطة Render (`tareq-db` في `render.yaml`). رابط الاتصال يُحقن تلقائياً في المتغير `DATABASE_URL`. للنقل من SQLite، استخدم `backend/scripts/migrate-sqlite-to-pg.js` قبل النشر.
 
 ---
 
@@ -290,6 +299,17 @@ tareq-alomari.dev/
 | 🔐 لوحة التحكم | [https://tareq-frontend.onrender.com/admin](https://tareq-frontend.onrender.com/admin) |
 | 📡 API | [https://tareq-api.onrender.com/api](https://tareq-api.onrender.com/api) |
 | 📚 توثيق API (Swagger) | [https://tareq-api.onrender.com/api-docs](https://tareq-api.onrender.com/api-docs) |
+
+---
+
+### 🪟 نشر على Windows Server (IIS + نطاق فرعي)
+
+للنشر على Windows Server مع `tareq.mixstoneksa.com` عبر Cloudflare و IIS كـ reverse proxy:
+**[الدليل الكامل: `deploy/windows/README.md`](./deploy/windows/README.md)**
+
+يشمل DNS/SSL في Cloudflare، تهيئة IIS + ARR، تثبيت PostgreSQL كخدمة Windows، ملفات البيئة، تشغيل الخدمات عبر WinSW، النسخ الاحتياطي بـ `pg_dump`، والتراجع.
+
+> قاعدة البيانات الآن PostgreSQL (`backend/src/config/database.js`) وتتطلب `DATABASE_URL`.
 
 ---
 

@@ -1,0 +1,20 @@
+<service>
+  <id>iportfolio-web</id>
+  <name>iPortfolio Web</name>
+  <description>Next.js frontend for Tareq Al-Omari portfolio (127.0.0.1:3000)</description>
+
+  <executable>C:\Program Files\nodejs\node.exe</executable>
+  <arguments>C:\inetpub\iPortfolio\frontend\node_modules\next\dist\bin\next start -H 127.0.0.1 -p 3000</arguments>
+  <workingdirectory>C:\inetpub\iPortfolio\frontend</workingdirectory>
+
+  <!-- NEXT_PUBLIC_* are inlined at build time; non-public vars are read at runtime -->
+  <env name="NODE_ENV" value="production" />
+
+  <logpath>C:\inetpub\iPortfolio\data\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+
+  <onfailure action="restart" delay="10 sec" />
+</service>

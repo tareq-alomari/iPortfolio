@@ -1,7 +1,8 @@
 import { Metadata } from 'next'
 import ClientPage from './ClientPage'
+import { SERVER_API_URL } from '@/lib/server-api'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+const API_URL = SERVER_API_URL
 
 type Props = {
   params: Promise<{ slug: string }>

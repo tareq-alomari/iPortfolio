@@ -2,10 +2,19 @@
 #  Tareq Al-Omari — Render Deployment Configuration
 #  ═══════════════════════════════════════════════════════════════
 #  📌 Full-Stack Portfolio: Next.js Frontend + Express Backend
-#     Database: SQLite (file-based, no external DB needed)
+#     Database: PostgreSQL (managed by Render)
 # ═══════════════════════════════════════════════════════════════
 
 services:
+  # ── PostgreSQL database ──────────────────────────────────────
+  - type: postgres
+    name: tareq-db
+    databaseName: tareq_portfolio
+    user: tareq
+    envVars:
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+
   # ── Express Backend API ──────────────────────────────────────
   - type: web
     name: tareq-api
@@ -20,6 +29,10 @@ services:
         value: production
       - key: PORT
         value: "5000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tareq-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL

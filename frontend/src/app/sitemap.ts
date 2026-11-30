@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next'
+import { SERVER_API_URL, SITE_URL } from '@/lib/server-api'
 
-const BASE_URL = 'https://tareq-frontend.onrender.com'
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://tareq-api.onrender.com/api'
+const BASE_URL = SITE_URL
+const API_URL = SERVER_API_URL
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [

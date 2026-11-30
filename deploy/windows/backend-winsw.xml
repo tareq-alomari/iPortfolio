@@ -1,0 +1,20 @@
+<service>
+  <id>iportfolio-api</id>
+  <name>iPortfolio API</name>
+  <description>Express + SQLite API for Tareq Al-Omari portfolio (127.0.0.1:5000)</description>
+
+  <executable>C:\Program Files\nodejs\node.exe</executable>
+  <arguments>C:\inetpub\iPortfolio\backend\src\index.js</arguments>
+  <workingdirectory>C:\inetpub\iPortfolio\backend</workingdirectory>
+
+  <!-- dotenv reads backend\.env from the working directory on boot -->
+  <env name="NODE_ENV" value="production" />
+
+  <logpath>C:\inetpub\iPortfolio\data\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+
+  <onfailure action="restart" delay="10 sec" />
+</service>

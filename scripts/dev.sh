@@ -36,20 +36,12 @@ if [ ! -d "$ROOT/frontend/node_modules" ]; then
   ok "Frontend dependencies installed"
 fi
 
-# ---- Database (optional) ----
-DB_CHECK=$(cd "$ROOT/backend" && node -e "
-  require('dotenv').config();
-  const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  pool.query('SELECT 1').then(() => { console.log('ok'); process.exit(0); }).catch(() => { console.log('no'); process.exit(1); });
-" 2>/dev/null || echo "no")
-
-if [ "$DB_CHECK" = "no" ]; then
-  info "PostgreSQL not reachable. Starting Docker DB..."
-  cd "$ROOT" && docker compose up -d db 2>/dev/null || err "Docker not available. Start PostgreSQL manually."
-  sleep 3
-  ok "Database container started"
-fi
+# ---- Database Check (PostgreSQL) ----
+info "Checking PostgreSQL database..."
+cd "$ROOT/backend" && node -e "
+  const db = require('./src/config/database');
+  db.query('SELECT 1').then(() => { console.log('ok'); process.exit(0); }).catch(() => process.exit(1));
+" 2>/dev/null && ok "SQLite database accessible"
 
 # ---- Migrate & Seed ----
 info "Running migrations..."

@@ -21,7 +21,7 @@ module.exports = async function seed() {
     ('location', '"Yemen - Ibb City"'),
     ('about_text_ar', '"مهندس برمجيات متخصص في برمجة الواجهات الخلفية لتطبيقات الويب والأنظمة، يسعى لتطوير حلول تقنية قابلة للتوسع وعالية الجودة وفق أفضل ممارسات هندسة البرمجيات (تحليل وتصميم النظم، كتابة الكود النظيف)، مع دمج تقنيات الذكاء الاصطناعي في المشاريع التقنية."'),
     ('about_text_en', '"Software Engineer specialized in Backend development for web applications and systems, striving to develop scalable and high-quality technical solutions according to best software engineering practices (system analysis and design, writing clean code), with the integration of AI technologies into technical projects."')
-  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;`);
+  ON CONFLICT (key) DO NOTHING;`);
 
   // === SKILLS (updated from CV) ===
   const skills = [
@@ -93,7 +93,8 @@ module.exports = async function seed() {
     { title_en: 'AI Prompt Engineering CLI Tool', title_ar: 'أداة هندسة الأوامر (AI Prompt Engineering)', slug: 'prompt-engineering-cli', brief_en: 'Command-line tool to guide and optimize prompts for interacting with AI models.', brief_ar: 'أداة هندسة الأوامر لتوجيه وتحسين التخاطب مع نماذج الذكاء الاصطناعي.', tech: ['Python', 'CLI', 'LLMs'], year: 2024, category: 'ai', featured: true, order: 19 },
   ];
 
-  await db.query('DELETE FROM projects');
+  // Never DELETE here: seed runs on every boot and would erase admin edits
+  // and migrated content. Slug-based checks make this idempotent instead.
   for (const p of projects) {
     const coverImage = `/images/projects/${p.slug}.png`;
     const result = await db.query(
@@ -220,11 +221,11 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     },
   ];
 
-  await db.query('DELETE FROM blog_posts');
   for (const post of blogPosts) {
     await db.query(
       `INSERT INTO blog_posts (title_en, title_ar, slug, excerpt_en, excerpt_ar, content_en, content_ar, tags, published, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       ON CONFLICT (slug) DO NOTHING`,
       [
         post.title_en, post.title_ar, post.slug, post.excerpt_en, post.excerpt_ar,
         post.content_en, post.content_ar,
@@ -242,11 +243,11 @@ To give AI context about your domain, use RAG. Store your documents in a Vector 
     { name: 'محمد الخالدي', position: 'مؤسس شركة ناشئة', content: 'تجربة ممتازة! تم بناء النظام الخلفي بالكامل باحترافية عالية، مع اهتمام كبير بتفاصيل الأمان وقابلية التوسع.', rating: 4, status: 'approved' }
   ];
 
-  await db.query('DELETE FROM testimonials');
   for (const t of dummyTestimonials) {
     await db.query(
       `INSERT INTO testimonials (name, position, content, rating, status)
-       VALUES ($1, $2, $3, $4, $5)`,
+       SELECT $1, $2, $3, $4, $5
+       WHERE NOT EXISTS (SELECT 1 FROM testimonials WHERE name = $1 AND content = $3)`,
       [t.name, t.position, t.content, t.rating, t.status]
     );
   }
